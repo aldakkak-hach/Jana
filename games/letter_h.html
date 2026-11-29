@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حرف H مع جنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dff6f2; --surface:#ffffff; --ink:#173a3a; --line:#b6e3db; --h:#ff7a1a; --ok:#1fa65a; --no:#e8564a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10302e; --surface:#1c4745; --ink:#e0f7f4; --line:#2f6662; --h:#ff9a4d; --ok:#4fd88a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10302e; --surface:#1c4745; --ink:#e0f7f4; --line:#2f6662; --h:#ff9a4d; --ok:#4fd88a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:12px 10px 26px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bigH{font-size:4.2rem;font-weight:800;color:var(--h);line-height:1;direction:ltr}
+.stars{font-weight:800;font-size:1.5rem}
+.btn{font:inherit;font-weight:800;font-size:1rem;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.on{background:var(--h);border-color:var(--h);color:#fff}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink)}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#msg{text-align:center;font-weight:800;font-size:1.2rem;min-height:1.8rem}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w{background:var(--surface);border:4px solid var(--line);border-radius:18px;padding:6px 2px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center}
+.w .e{font-size:2.9rem;line-height:1.15}
+.w .t{font-weight:800;font-size:1.15rem;direction:ltr}
+.w .t b{color:var(--h)}
+.w .a{font-size:.85rem;opacity:.7}
+.w.hide .t,.w.hide .a{visibility:hidden}
+.w.play{border-color:var(--h);transform:scale(1.06)}
+.w.right{border-color:var(--ok);background:rgba(31,166,90,.18)}
+.w.wrong{border-color:var(--no);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--h)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#fx span{animation:none;opacity:0}.w.wrong{animation:none}.w.play{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="bigH">Hh</div>
+    <div class="row">
+      <button class="btn" id="hn">🔊 H</button>
+      <button class="btn" id="hs">🔊 huh</button>
+    </div>
+    <div class="stars" id="stars">⭐ 0</div>
+  </div>
+  <div class="row">
+    <button class="btn on" id="m1">👂 تعلّمي</button>
+    <button class="btn" id="m2">🎯 دوّري</button>
+    <button class="btn" id="kid">👧 صوت طفلة ✓</button>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+  <div class="nav">
+    <button class="btn" id="next">صفحة تانية ←</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="prev">→ قبل</button>
+  </div>
+  <div class="row"><button class="btn main" id="all">▶️ اسمعي كل الصور</button></div>
+</main>
+<div id="fx"></div>
+<script>
+const PAGES=[
+ [['Hat','🎩','قبعة'],['House','🏠','بيت'],['Horse','🐴','حصان'],['Heart','❤️','قلب'],['Hand','✋','يد'],['Hippo','🦛','فرس النهر'],['Hen','🐔','دجاجة'],['Hamster','🐹','هامستر'],['Hedgehog','🦔','قنفذ']],
+ [['Helicopter','🚁','هليكوبتر'],['Hamburger','🍔','همبرغر'],['Hammer','🔨','مطرقة'],['Honey','🍯','عسل'],['Hot dog','🌭','هوت دوغ'],['Helmet','⛑️','خوذة'],['Headphones','🎧','سماعات'],['Handbag','👜','حقيبة يد'],['Hook','🪝','خطّاف']],
+ [['Hospital','🏥','مستشفى'],['Hourglass','⏳','ساعة رملية'],['Hockey','🏒','هوكي'],['Hug','🤗','عناق'],['Hello','👋','مرحبا'],['Hibiscus','🌺','زهرة الجُلّنار'],['Hotel','🏨','فندق'],['Horn','📯','بوق'],['Hair','💇','شعر']]
+];
+let page=0, mode='learn', kid=true, stars=0, token=0, target=null, found=0;
+const grid=document.getElementById('grid'), msg=document.getElementById('msg');
+const say=t=>msg.textContent=t;
+const hl=w=>'<b>'+w[0]+'</b>'+w.slice(1);
+function voice(){
+  try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+    return v.find(x=>/samantha|zira|google us english|karen|moira|tessa|aria|jenny|female/i.test(x.name))||v[0]}catch(e){}
+}
+function speak(t,r){
+  return new Promise(res=>{try{
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=voice();if(v)u.voice=v;
+    u.lang='en-US';u.pitch=kid?1.8:1;u.rate=r||.7;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,4500);
+  }catch(e){res()}});
+}
+function addStar(n){stars+=n||1;document.getElementById('stars').textContent='⭐ '+stars}
+function confetti(){
+  const fx=document.getElementById('fx');fx.innerHTML='';
+  ['🎉','⭐','🎈','🦄','✨'].forEach(e=>{for(let k=0;k<5;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';fx.appendChild(s)}});
+  setTimeout(()=>fx.innerHTML='',5000);
+}
+function render(){
+  token++;target=null;found=0;grid.innerHTML='';
+  PAGES[page].forEach((it,i)=>{
+    const b=document.createElement('button');b.className='w';
+    b.innerHTML='<span class="e">'+it[1]+'</span><span class="t">'+hl(it[0])+'</span><span class="a">'+it[2]+'</span>';
+    b.onclick=()=>tap(i,b);grid.appendChild(b);
+  });
+  const d=document.getElementById('dots');d.innerHTML='';
+  PAGES.forEach((_,i)=>{const x=document.createElement('i');if(i===page)x.className='on';d.appendChild(x)});
+  document.getElementById('next').style.visibility=page<PAGES.length-1?'visible':'hidden';
+  document.getElementById('prev').style.visibility=page>0?'visible':'hidden';
+  if(mode==='learn')say('اضغطي على أي صورة لتسمعي اسمها');
+  else nextTarget();
+}
+function tap(i,b){
+  const it=PAGES[page][i];
+  if(mode==='learn'){
+    token++;grid.querySelectorAll('.w').forEach(x=>x.classList.remove('play'));b.classList.add('play');
+    say('H is for '+it[0]);speak(it[0]+'. H is for '+it[0].toLowerCase()+'.',.65);return;
+  }
+  if(b.classList.contains('right')||!target)return;
+  if(i===target.i){
+    b.classList.add('right');b.querySelector('.t').style.visibility='visible';addStar();found++;
+    say('برافو! 🎉');
+    speak('Great job! H is for '+it[0].toLowerCase()).then(()=>{
+      if(found>=9){say('🎉 لقيتي كل الصور! برافو جنى');confetti();addStar(2)}else nextTarget()
+    });
+  } else {
+    b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');
+    say('هاي '+it[2]+'، دوّري كمان 🔎');speak(it[0]+'. Try again!',.7);
+  }
+}
+function nextTarget(){
+  const items=[...grid.children];
+  const left=items.map((el,i)=>({el,i})).filter(o=>!o.el.classList.contains('right'));
+  if(!left.length)return;
+  target=left[Math.floor(Math.random()*left.length)];
+  const w=PAGES[page][target.i][0].toLowerCase();
+  say('وين ال '+PAGES[page][target.i][0]+'؟ 🔎');
+  speak('Where is the '+w+'? Find the '+w+'!',.7);
+}
+async function playAll(){
+  const tk=++token;mode==='find'?0:0;
+  const items=[...grid.children];
+  for(let i=0;i<items.length;i++){
+    if(tk!==token)return;
+    items.forEach(x=>x.classList.remove('play'));items[i].classList.add('play');items[i].classList.remove('hide');
+    const w=PAGES[page][i][0];say('H is for '+w);
+    await speak('H is for '+w.toLowerCase()+'.',.65);
+    await new Promise(r=>setTimeout(r,250));
+  }
+  items.forEach(x=>x.classList.remove('play'));
+  if(tk===token)say('برافو! 🎉');
+}
+function setMode(m){
+  mode=m;document.getElementById('m1').classList.toggle('on',m==='learn');
+  document.getElementById('m2').classList.toggle('on',m==='find');
+  render();
+}
+document.getElementById('m1').onclick=()=>setMode('learn');
+document.getElementById('m2').onclick=()=>setMode('find');
+document.getElementById('next').onclick=()=>{if(page<PAGES.length-1){page++;render()}};
+document.getElementById('prev').onclick=()=>{if(page>0){page--;render()}};
+document.getElementById('all').onclick=()=>{if(mode!=='learn')setMode('learn');playAll()};
+document.getElementById('hn').onclick=()=>{say('اسم الحرف: H');speak('H',.6)};
+document.getElementById('hs').onclick=()=>{say('صوت الحرف: هـ هـ هـ');speak('huh, huh, huh',.6)};
+const kb=document.getElementById('kid');
+kb.onclick=()=>{kid=!kid;kb.textContent=kid?'👧 صوت طفلة ✓':'👧 صوت طفلة';kb.classList.toggle('on',kid)};
+kb.classList.add('on');
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إكس أو ضد الكمبيوتر - جنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4e0; --surface:#ffffff; --ink:#2b2350; --muted:#6b6490;
+  --x:#ff5d73; --o:#1fa8a0; --line:#e8dcc4; --win:#ffe27a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1d1838; --surface:#2a2350; --ink:#fff4e0; --muted:#b4acd8;
+    --x:#ff7a8c; --o:#47d1c8; --line:#3d3470; --win:#5b4a12; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1d1838; --surface:#2a2350; --ink:#fff4e0; --muted:#b4acd8;
+  --x:#ff7a8c; --o:#47d1c8; --line:#3d3470; --win:#5b4a12; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv button{font:inherit;font-weight:800;font-size:1.15rem;padding:10px;border-radius:16px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.lv button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:4px solid var(--muted)}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{background:var(--surface);border:3px solid var(--line);border-radius:20px;padding:8px 12px;text-align:center;transition:border-color .2s,transform .2s}
+.p.active{transform:scale(1.04)}
+.p[data-s="X"].active{border-color:var(--x)}
+.p[data-s="O"].active{border-color:var(--o)}
+.sym{font-weight:800;font-size:1.4rem;line-height:1}
+.p[data-s="X"] .sym{color:var(--x)} .p[data-s="O"] .sym{color:var(--o)}
+.nm{font-weight:800;font-size:1.15rem}
+.score{font-size:2.1rem;font-weight:800;line-height:1.1}
+#status{text-align:center;font-weight:700;font-size:1.35rem;min-height:2.2rem}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+.c{aspect-ratio:1;background:var(--surface);border:3px solid var(--line);border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;color:inherit}
+.c:disabled{cursor:default}
+.c.win{background:var(--win)}
+.c svg{width:60%;height:60%;pointer-events:none}
+.c.pop svg{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.c.pop svg{animation:none}.p{transition:none}}
+button.again{font:inherit;font-weight:800;font-size:1.15rem;padding:12px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>إكس أو ضد الكمبيوتر</h1>
+  <div class="lv" id="lv"></div>
+  <div class="players">
+    <div class="p" data-s="X" id="pX"><div class="sym">X</div><div class="nm">جنى 🦄</div><div class="score" id="sX">0</div></div>
+    <div class="p" data-s="O" id="pO"><div class="sym">O</div><div class="nm">الكمبيوتر 🤖</div><div class="score" id="sO">0</div></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="board" role="grid" aria-label="لوحة اللعب"></div>
+  <button class="again" id="again">جولة جديدة</button>
+</main>
+<script>
+const X_SVG='<svg viewBox="0 0 100 100"><path d="M20 20L80 80M80 20L20 80" stroke="var(--x)" stroke-width="16" stroke-linecap="round" fill="none"/></svg>';
+const O_SVG='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" stroke="var(--o)" stroke-width="16" fill="none"/></svg>';
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const LEVELS=[['🐣 مبتدئ','easy'],['🦊 متوسط','mid']];
+let level='easy', cells, turn, first='O', over, busy, score={X:0,O:0}, timer;
+const board=document.getElementById('board'), status=document.getElementById('status');
+const btns=[];
+for(let i=0;i<9;i++){const b=document.createElement('button');b.className='c';b.setAttribute('aria-label','خانة '+(i+1));b.onclick=()=>human(i);board.appendChild(b);btns.push(b)}
+function mark(){
+  document.getElementById('pX').classList.toggle('active',!over&&turn==='X');
+  document.getElementById('pO').classList.toggle('active',!over&&turn==='O');
+}
+function lv(){
+  const e=document.getElementById('lv');e.innerHTML='';
+  LEVELS.forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.className=level===k?'on':'';
+    b.onclick=()=>{level=k;score={X:0,O:0};sc();newRound(true);lv()};e.appendChild(b)});
+}
+function sc(){document.getElementById('sX').textContent=score.X;document.getElementById('sO').textContent=score.O}
+function winner(s){return LINES.find(l=>l.every(k=>cells[k]===s))}
+function put(i,s){
+  cells[i]=s;btns[i].innerHTML=s==='X'?X_SVG:O_SVG;btns[i].classList.add('pop');btns[i].disabled=true;
+  const w=winner(s);
+  if(w){over=true;score[s]++;sc();w.forEach(k=>btns[k].classList.add('win'));btns.forEach(b=>b.disabled=true);
+    status.textContent=s==='X'?'🎉 فازت جنى! برافو!':'فاز الكمبيوتر 🤖 المرة الجاية إلك!'}
+  else if(cells.every(Boolean)){over=true;status.textContent='تعادل! 🤝'}
+  else{turn=s==='X'?'O':'X';status.textContent=turn==='X'?'دورك يا جنى':'الكمبيوتر يفكّر... 🤔'}
+  mark();
+}
+function human(i){
+  if(over||busy||turn!=='X'||cells[i])return;
+  put(i,'X');
+  if(!over){busy=true;timer=setTimeout(()=>{busy=false;computer()},700)}
+}
+function finish(s){ // cell that completes a line for s, or -1
+  for(const l of LINES){const v=l.map(k=>cells[k]);
+    if(v.filter(x=>x===s).length===2&&v.includes(null))return l[v.indexOf(null)]}
+  return -1;
+}
+function computer(){
+  if(over)return;
+  const free=cells.map((v,i)=>v?-1:i).filter(i=>i>=0), rnd=a=>a[Math.floor(Math.random()*a.length)];
+  let m=-1;
+  if(level==='mid'){
+    m=finish('O');
+    if(m<0&&Math.random()<.85)m=finish('X');
+    if(m<0){const pref=[4,0,2,6,8].filter(i=>!cells[i]);if(pref.length&&Math.random()<.7)m=rnd(pref)}
+  }
+  if(m<0)m=rnd(free);
+  put(m,'O');
+}
+function newRound(keepFirst){
+  clearTimeout(timer);busy=false;
+  cells=Array(9).fill(null);over=false;
+  if(!keepFirst)first=first==='X'?'O':'X'; else first='X';
+  turn=first;
+  btns.forEach(b=>{b.innerHTML='';b.disabled=false;b.className='c'});
+  status.textContent=turn==='X'?'دورك يا جنى':'الكمبيوتر يفكّر... 🤔';mark();
+  if(turn==='O'){busy=true;timer=setTimeout(()=>{busy=false;computer()},700)}
+}
+document.getElementById('again').onclick=()=>newRound(false);
+lv();newRound(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدرسة حرف H - جنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dff6f2; --surface:#ffffff; --ink:#173a3a; --line:#b6e3db; --h:#ff7a1a; --ok:#1fa65a; --no:#e8564a; --soft:#fff3e0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10302e; --surface:#1c4745; --ink:#e0f7f4; --line:#2f6662; --h:#ff9a4d; --ok:#4fd88a; --soft:#3a3a22; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10302e; --surface:#1c4745; --ink:#e0f7f4; --line:#2f6662; --h:#ff9a4d; --ok:#4fd88a; --soft:#3a3a22; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:12px 10px 28px;display:flex;flex-direction:column;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.en{direction:ltr;unicode-bidi:isolate}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bigH{font-size:3.6rem;font-weight:800;color:var(--h);line-height:1;direction:ltr}
+.stars{font-weight:800;font-size:1.4rem}
+.tip{background:var(--soft);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700;font-size:1rem;line-height:1.5;display:flex;gap:10px;align-items:center}
+.tip .e{font-size:2rem}
+.btn{font-weight:800;font-size:1rem;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--surface)}
+.btn.on{background:var(--h);border-color:var(--h);color:#fff}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes .btn{font-size:1.15rem;padding:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.tab{flex:0 0 auto;font-weight:800;font-size:.95rem;padding:6px 12px;border-radius:14px;border:3px solid var(--line);background:var(--surface);line-height:1.2;text-align:center}
+.tab .i{display:block;font-size:1.5rem}
+.tab.on{background:var(--h);border-color:var(--h);color:#fff}
+#msg{text-align:center;font-weight:800;font-size:1.2rem;min-height:1.8rem}
+.card{background:var(--surface);border:4px solid var(--line);border-radius:24px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pic{font-size:5rem;line-height:1.1;display:flex;align-items:center;justify-content:center}
+.pic.svgi,.o .pic.svgi{width:96px;height:96px}
+.pic svg,.svgi svg{width:100%;height:100%}
+.word{font-size:2.6rem;font-weight:800;direction:ltr;line-height:1.1}
+.word b,.sy b,.t b{color:var(--h)}
+.syl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;direction:ltr}
+.sy{font-weight:800;font-size:1.5rem;padding:4px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg)}
+.sy.play{background:var(--h);border-color:var(--h);color:#fff}
+.sy.play b{color:#fff}
+.ar{font-weight:700;font-size:1.05rem;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.o{background:var(--surface);border:4px solid var(--line);border-radius:18px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:98px}
+.o .pic{font-size:2.9rem}
+.o .pic.svgi{width:58px;height:58px}
+.o .t{font-weight:800;font-size:1.05rem;direction:ltr}
+.o.sel{border-color:var(--h);transform:scale(1.05)}
+.o.right{border-color:var(--ok);background:rgba(31,166,90,.18)}
+.o.wrong{border-color:var(--no);animation:sh .3s}
+.o.hide .t{visibility:hidden}
+.q .o{min-height:130px}
+.q .o .pic{font-size:3.4rem}
+.q .o .pic.svgi{width:70px;height:70px}
+.letters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lt{font-weight:800;font-size:3.6rem;padding:6px 0;border-radius:22px;border:4px solid var(--line);background:var(--surface);line-height:1.2;direction:ltr}
+.lt.right{border-color:var(--ok);background:rgba(31,166,90,.18)}
+.lt.wrong{border-color:var(--no);animation:sh .3s}
+.bar{height:12px;background:var(--surface);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--h);transition:width .3s}
+.add{display:flex;gap:6px;justify-content:center;direction:ltr}
+.add input{font:inherit;font-weight:700;font-size:1rem;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--surface);color:var(--ink);width:150px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{font-weight:800;font-size:1.05rem;padding:6px 12px;border-radius:14px;border:3px solid var(--line);background:var(--surface);direction:ltr}
+.note{text-align:center;font-size:.85rem;opacity:.7}
+@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 3s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#fx span{animation:none;opacity:0}.o.wrong,.lt.wrong{animation:none}.o.sel{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="bigH">Hh</div>
+    <div class="row">
+      <button class="btn" id="hn">🔊 H</button>
+      <button class="btn" id="hs">🔊 huh</button>
+    </div>
+    <div class="stars" id="stars">⭐ 0</div>
+  </div>
+  <div class="tip"><span class="e">💨</span><span>حرف <span class="en">H</span> صوته <b>هـ</b> خفيفة، مثل لما تنفخي على المرايا. مش <b>ح</b> ولا <b>خ</b>!</span></div>
+  <div class="modes">
+    <button class="btn on" id="m1">👂 تعلّمي</button>
+    <button class="btn" id="m2">🎯 اختبار</button>
+  </div>
+  <div id="view"></div>
+  <div class="note">الصوت من جهازك. اقرأوا الكلمة مع بعض بصوتكم، فنطقكم أوضح لها.</div>
+</main>
+<div id="fx"></div>
+<script>
+/* ---------- data ---------- */
+const I=(w,i,a,p,s,t)=>({w,i,a,p,s:s||[w],t:t||(s||[w]).map(x=>x.toLowerCase())});
+const sv=x=>'<svg viewBox="0 0 100 100" aria-hidden="true">'+x+'</svg>';
+function poly(n,r,col,rot){const p=[];for(let k=0;k<n;k++){const a=rot+k*2*Math.PI/n;p.push((50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1))}
+  return '<polygon points="'+p.join(' ')+'" fill="'+col+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'}
+const CATS=[
+ {id:'animals',ic:'🐾',n:'حيوانات',items:[
+  I('Horse','🐴','حصان','هورس'),
+  I('Hippo','🦛','فرس النهر','هِپّو',['Hip','po'],['hip','poh']),
+  I('Hen','🐔','دجاجة','هِن'),
+  I('Hamster','🐹','هامستر','هامستر',['Ham','ster']),
+  I('Hedgehog','🦔','قنفذ','هِدج‌هوغ',['Hedge','hog']),
+  I('Hare','🐇','أرنب بري','هير'),
+  I('Hummingbird','🐦','طائر الطنّان','هَمينغ‌بِرد',['Hum','ming','bird'],['hum','ming','bird']),
+  I('Honeybee','🐝','نحلة العسل','هَني‌بي',['Hon','ey','bee'],['hun','ee','bee']),
+  I('Hawk','🦅','صقر','هُوك')]},
+ {id:'nature',ic:'🌳',n:'طبيعة',items:[
+  I('Hill','⛰️','تلّة','هِل'),
+  I('Hail','🌨️','برَد','هِيل'),
+  I('Hurricane','🌀','إعصار','هَرِكين',['Hur','ri','cane'],['hur','ri','cane']),
+  I('Hay','🌾','قش','هَي'),
+  I('Hibiscus','🌺','جُلّنار','هايبِسكس',['Hi','bis','cus'],['high','bis','cus']),
+  I('Horizon','🌅','أفق','هَرايزن',['Ho','ri','zon'],['huh','rye','zun']),
+  I('Hole','🕳️','حفرة','هول'),
+  I('Honeycomb','🍯','قرص العسل','هَني‌كوم',['Hon','ey','comb'],['hun','ee','comb']),
+  I('Hot','🔥','حارّ','هوت')]},
+ {id:'shapes',ic:'🔷',n:'أشكال',items:[
+  I('Heart',sv('<path d="M50 88 C10 58 6 30 28 22 C40 18 48 26 50 34 C52 26 60 18 72 22 C94 30 90 58 50 88 Z" fill="#ff4f7a"/>'),'قلب','هارت'),
+  I('Hexagon',sv(poly(6,42,'#3d9bff',0)),'سداسي (٦ أضلاع)','هِكساغون',['Hex','a','gon'],['hex','uh','gon']),
+  I('Heptagon',sv(poly(7,42,'#9b6bff',-Math.PI/2)),'سباعي (٧ أضلاع)','هِپتاغون',['Hep','ta','gon'],['hep','tuh','gon']),
+  I('Half circle',sv('<path d="M8 66 A42 42 0 0 1 92 66 Z" fill="#ffb300" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'),'نصف دائرة','هاف سيركل',['Half','cir','cle'],['half','sir','kul']),
+  I('Hoop',sv('<circle cx="50" cy="50" r="34" fill="none" stroke="#2fbf71" stroke-width="13"/>'),'حلقة','هوب')]},
+ {id:'names',ic:'👧',n:'أسماء',items:[
+  I('Hana','👧','هَنا','','',['ha','na']),
+  I('Hala','👧','هالة','',['Ha','la'],['ha','la']),
+  I('Haya','👧','هيا','',['Ha','ya'],['ha','ya']),
+  I('Hadi','👦','هادي','',['Ha','di'],['ha','dee']),
+  I('Hani','👦','هاني','',['Ha','ni'],['ha','nee']),
+  I('Hind','👧','هند','',['Hind']),
+  I('Harry','👦','هاري','',['Har','ry'],['har','ee']),
+  I('Holly','👧','هولي','',['Hol','ly'],['hol','ee']),
+  I('Hugo','👦','هوغو','',['Hu','go'],['hue','go'])]}
+];
+CATS[3].items.forEach(x=>{if(!x.s||x.s.join('')!==x.w){x.s=[x.w];x.t=[x.w.toLowerCase()]}});
+CATS[3].items[0].s=['Ha','na'];
+const NON=[['Apple','🍎'],['Ball','⚽'],['Cat','🐱'],['Dog','🐶'],['Fish','🐟'],['Sun','☀️'],['Moon','🌙'],['Star','⭐'],['Tree','🌳'],['Car','🚗'],['Cow','🐄'],['Duck','🦆'],['Egg','🥚'],['Lion','🦁'],['Cake','🎂'],['Pig','🐷'],['Frog','🐸'],['Bus','🚌'],['Banana','🍌'],['Book','📖']];
+const LETTERS=['B','M','S','T','D','K','R','N','P','L','F','C'];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id), view=$('view');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hl=w=>'<b>'+w[0]+'</b>'+w.slice(1);
+const pic=(i,c)=>i.charAt(0)==='<'?'<span class="pic svgi '+(c||'')+'">'+i+'</span>':'<span class="pic '+(c||'')+'">'+i+'</span>';
+let stars=ls.get('h_stars',0), custom=ls.get('h_names',[]);
+function addStar(n){stars+=n||1;ls.set('h_stars',stars);$('stars').textContent='⭐ '+stars}
+$('stars').textContent='⭐ '+stars;
+function items(c){return c.id==='names'?[...c.items,...custom.map(n=>I(n,'🌟','اسم من العيلة','',[n],[n.toLowerCase()]))]:c.items}
+const ALL=()=>CATS.flatMap(items);
+function confetti(){const fx=$('fx');fx.innerHTML='';
+  ['🎉','⭐','🎈','🦄','✨','🌈'].forEach(e=>{for(let k=0;k<4;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';fx.appendChild(s)}});
+  setTimeout(()=>fx.innerHTML='',5000)}
+function voice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+  return v.find(x=>/samantha|zira|google us english|karen|moira|tessa|aria|jenny|female/i.test(x.name))||v[0]}catch(e){}}
+function speak(t,rate,pitch){return new Promise(res=>{try{
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=voice();if(v)u.voice=v;
+  u.lang='en-US';u.rate=rate||.7;u.pitch=pitch||1.2;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,6000);
+}catch(e){res()}})}
+let tok=0;
+$('hn').onclick=()=>speak('H',.6);
+$('hs').onclick=()=>speak('huh, huh, huh',.6);
+
+/* ---------- mode switch ---------- */
+let mode='learn', catIx=0;
+function setMode(m){mode=m;tok++;try{speechSynthesis.cancel()}catch(e){}
+  $('m1').classList.toggle('on',m==='learn');$('m2').classList.toggle('on',m==='quiz');
+  m==='learn'?learn():qStart()}
+$('m1').onclick=()=>setMode('learn');$('m2').onclick=()=>setMode('quiz');
+
+/* ---------- learn ---------- */
+let cur=null;
+function learn(){
+  view.innerHTML='<div class="tabs" id="tabs"></div><div class="card" id="det"></div><div class="row"><button class="btn main" id="all">▶️ اسمعي كل الكلمات</button></div><div class="grid" id="grid"></div><div id="extra"></div>';
+  const t=$('tabs');
+  CATS.forEach((c,i)=>{const b=document.createElement('button');b.className='tab'+(i===catIx?' on':'');b.innerHTML='<span class="i">'+c.ic+'</span>'+c.n;
+    b.onclick=()=>{catIx=i;cur=null;tok++;learn()};t.appendChild(b)});
+  const list=items(CATS[catIx]), g=$('grid');
+  list.forEach(it=>{const b=document.createElement('button');b.className='o';b.innerHTML=pic(it.i)+'<span class="t">'+hl(it.w)+'</span>';
+    b.onclick=()=>pick(it,b);g.appendChild(b)});
+  $('all').onclick=playAll;
+  if(CATS[catIx].id==='names'){
+    $('extra').innerHTML='<div class="note" style="margin:8px 0 4px">أضيفي اسم من العيلة أو الأصحاب يبدأ بـ H (بالإنجليزي):</div><div class="add"><input id="nm" maxlength="12" placeholder="Hasan" aria-label="اسم"><button class="btn main" id="ad">➕ أضيفي</button></div>';
+    $('ad').onclick=()=>{const v=$('nm').value.trim();
+      if(!/^[Hh][A-Za-z]{1,11}$/.test(v)){$('msg')&&0;det('الاسم لازم يبدأ بحرف H بالإنجليزي (مثل Hasan)');return}
+      const n=v[0].toUpperCase()+v.slice(1).toLowerCase();
+      if(!custom.includes(n)&&!CATS[3].items.some(x=>x.w===n)){custom.push(n);ls.set('h_names',custom)}
+      learn();};
+  }
+  if(cur&&items(CATS[catIx]).some(x=>x.w===cur.w))draw(cur);else det('اضغطي على أي صورة لتسمعي اسمها 👆');
+}
+function det(t){$('det').innerHTML='<div class="ar" style="font-size:1.2rem;padding:18px 6px">'+t+'</div>'}
+function draw(it){
+  const hasP=it.p&&it.p!==it.a;
+  $('det').innerHTML=pic(it.i)+'<div class="word">'+hl(it.w)+'</div>'
+   +'<div class="syl">'+it.s.map((p,i)=>'<button class="sy" data-i="'+i+'">'+(i===0?hl(p):p)+'</button>').join('')+'</div>'
+   +'<div class="ar">'+it.a+(hasP?' • النطق: '+it.p:'')+'</div>'
+   +'<div class="row"><button class="btn" id="b1">🔊 عادي</button><button class="btn" id="b2">🐢 بطيء</button><button class="btn" id="b3">👏 قطّعي</button></div>';
+  $('b1').onclick=()=>speak(it.w,.75);
+  $('b2').onclick=()=>speak(it.w,.45);
+  $('b3').onclick=()=>chop(it);
+  $('det').querySelectorAll('.sy').forEach(b=>b.onclick=()=>speak(it.t[+b.dataset.i],.5));
+}
+async function chop(it){
+  const my=++tok,chips=[...$('det').querySelectorAll('.sy')];
+  for(let i=0;i<it.t.length;i++){if(my!==tok)return;chips.forEach(c=>c.classList.remove('play'));chips[i]&&chips[i].classList.add('play');await speak(it.t[i],.5);await wait(150)}
+  chips.forEach(c=>c.classList.remove('play'));if(my!==tok)return;await speak(it.w,.6);
+}
+function pick(it,b){tok++;cur=it;[...$('grid').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');draw(it);speak(it.w,.65)}
+async function playAll(){
+  const my=++tok,list=items(CATS[catIx]),bs=[...$('grid').children];
+  for(let i=0;i<list.length;i++){if(my!==tok)return;pick(list[i],bs[i]);tok=my;await speak(list[i].w,.6);await wait(500)}
+  if(my===tok)det('برافو جنى! 🎉 سمعتي كل الكلمات');
+}
+
+/* ---------- quiz ---------- */
+let Q;
+function qStart(){
+  const types=shuffle([...'AAAABBBCCC']);
+  Q={n:0,score:0,miss:[],types,last:'',lock:false};qAsk();
+}
+function hWord(){let w,k=0;do{w=rnd(ALL());k++}while(w.w===Q.last&&k<20);Q.last=w.w;return w}
+function qAsk(){
+  Q.lock=false;const type=Q.types[Q.n],my=++tok;
+  let h=`<div class="bar"><i style="width:${Q.n*10}%"></i></div><div id="msg">سؤال ${Q.n+1} من 10</div><div class="card q" id="qc"></div>`;
+  view.innerHTML=h+'<div id="opts"></div>';
+  const qc=$('qc'),opts=$('opts');let target=hWord(),choices,say;
+  if(type==='A'){
+    qc.innerHTML='<div class="word" style="font-size:4rem;color:var(--h)">H ?</div><div class="ar">أي صورة اسمها يبدأ بحرف H؟</div><button class="btn" id="rp">🔊 اسمعي السؤال</button>';
+    const others=shuffle(NON).slice(0,2).map(([w,i])=>I(w,i,'','')); choices=shuffle([target,...others]);
+    say=()=>speak('Which one starts with H?',.7);
+  }else if(type==='B'){
+    qc.innerHTML='<div class="pic">🔊</div><div class="ar">اسمعي وادلّي على الصورة الصح</div><button class="btn" id="rp">🔊 اسمعي مرة ثانية</button>';
+    const pool=shuffle(ALL().filter(x=>x.w!==target.w)).slice(0,2);choices=shuffle([target,...pool]);
+    say=()=>speak('Where is the '+target.t.join('')+'? Find the '+target.w+'!',.65);
+  }else{
+    qc.innerHTML=pic(target.i)+'<div class="word">_'+target.w.slice(1)+'</div><div class="ar">بأي حرف تبدأ هالكلمة؟</div><button class="btn" id="rp">🔊 اسمعي الكلمة</button>';
+    choices=shuffle(['H',...shuffle(LETTERS).slice(0,2)]);
+    say=()=>speak(target.w+'. Which letter does '+target.w+' start with?',.65);
+  }
+  $('rp').onclick=say;
+  if(type==='C'){
+    opts.className='letters';
+    choices.forEach(L=>{const b=document.createElement('button');b.className='lt';b.textContent=L;b.onclick=()=>ans(b,L==='H',target,opts);opts.appendChild(b)});
+  }else{
+    opts.className='grid q';
+    choices.forEach(c=>{const b=document.createElement('button');b.className='o hide';b.innerHTML=pic(c.i)+'<span class="t">'+hl(c.w)+'</span>';
+      b.onclick=()=>ans(b,c.w===target.w&&(type==='B'||/^H/i.test(c.w)),target,opts);opts.appendChild(b)});
+  }
+  setTimeout(()=>{if(my===tok)say()},350);
+}
+async function ans(b,ok,target,opts){
+  if(Q.lock)return;Q.lock=true;const my=++tok;
+  [...opts.children].forEach(x=>x.classList.remove('hide'));
+  if(ok){b.classList.add('right');Q.score++;addStar();$('msg').textContent='برافو! 🎉';await speak('Great job! '+target.w,.7)}
+  else{b.classList.add('wrong');Q.miss.push(target);$('msg').textContent='جرّبي المرة الجاية 💪';
+    const kids=[...opts.children];kids.forEach(x=>{const t=x.querySelector('.t');if(x.classList.contains('lt')?x.textContent==='H':(t&&t.textContent===target.w))x.classList.add('right')});
+    await speak(target.w+'. H is for '+target.w,.65)}
+  await wait(900);if(my!==tok)return;
+  Q.n++;Q.n>=10?qEnd():qAsk();
+}
+function qEnd(){
+  const s=Q.score,msg=s>=9?'🏆 ممتازة جنى!':s>=7?'🌟 شاطرة كتير!':s>=5?'👏 حلو! كمّلي تدرّبي':'💪 تعالي نتدرّب أكتر';
+  const uniq=[...new Map(Q.miss.map(x=>[x.w,x])).values()];
+  view.innerHTML=`<div class="card"><div class="word" style="font-size:3rem">${s} / 10</div><div class="pic" style="font-size:3rem">${'⭐'.repeat(Math.max(1,Math.round(s/2)))}</div><div class="ar" style="font-size:1.3rem">${msg}</div></div>`
+   +(uniq.length?'<div class="note" style="font-size:1rem">كلمات للتدريب (اضغطي لتسمعي):</div><div class="chips" id="ms"></div>':'')
+   +'<div class="row"><button class="btn main" id="ag">🔄 اختبار جديد</button><button class="btn" id="bk">👂 ارجعي للتعلّم</button></div>';
+  uniq.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x.w;b.onclick=()=>speak(x.w,.55);$('ms').appendChild(b)});
+  $('ag').onclick=()=>setMode('quiz');$('bk').onclick=()=>setMode('learn');
+  if(s>=7){confetti();addStar(2);speak('Amazing! You are a star!',.75)}
+}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+learn();
+</script>
+</body>
+</html>

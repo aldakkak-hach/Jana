@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الدودة الجائعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e3f7d2; --surface:#ffffff; --ink:#2b3a1f; --line:#bfe3a3; --accent:#e8408b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16301b; --surface:#24442a; --ink:#eefbe4; --line:#3a6a43; --accent:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16301b; --surface:#24442a; --ink:#eefbe4; --line:#3a6a43; --accent:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:440px;padding:12px 12px 24px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;text-align:center;font-size:1.8rem;font-weight:800}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:1.4rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:9px 14px;border-radius:16px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:4px solid var(--accent)}
+#wrap{position:relative;touch-action:none}
+canvas{width:100%;display:block;border:4px solid var(--line);border-radius:20px;background:#9be070}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:1.5rem;background:rgba(255,255,255,.6);color:#2b3a1f;border-radius:16px;padding:16px;pointer-events:none}
+#msg.hide{display:none}
+.pad{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(2,64px);gap:6px;justify-content:center;direction:ltr}
+.pad button{font:inherit;font-size:2rem;border-radius:18px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.pad button:active{background:var(--accent);color:#fff}
+.note{text-align:center;font-size:.9rem;opacity:.75}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 3s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#fx span{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>الدودة الجائعة 🐛</h1>
+  <div class="hud"><span id="score">🍎 0</span><span id="best">🏆 0</span></div>
+  <div class="row" id="lv"></div>
+  <div id="wrap"><canvas id="cv" width="360" height="360"></canvas><div id="msg">اضغطي ▶️ وخلّي الدودة تاكل التفاح 🍎</div></div>
+  <div class="pad">
+    <button class="u" aria-label="فوق">⬆️</button><button class="l" aria-label="يسار">⬅️</button><button class="d" aria-label="تحت">⬇️</button><button class="r" aria-label="يمين">➡️</button>
+  </div>
+  <div class="row"><button class="btn main" id="go">▶️ ابدأي</button></div>
+  <div class="note">اسحبي بإصبعك على الشاشة أو استخدمي الأسهم</div>
+</main>
+<div id="fx"></div>
+<script>
+const G=12,S=30,cv=document.getElementById('cv'),c=cv.getContext('2d');
+const FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+let lv='easy',worm,dir,next,apple,score=0,best=0,run=false,timer,grow;
+const LV={easy:{t:260,wrap:true,t2:'🐣 سهل'},mid:{t:170,wrap:false,t2:'🦊 متوسط'}};
+let ac;
+function tone(f,d,t,v,w){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const o=ac.createOscillator(),k=ac.createGain(),s=ac.currentTime+(w||0);o.type=t||'sine';o.frequency.value=f;
+ k.gain.setValueAtTime(0,s);k.gain.linearRampToValueAtTime(v||.15,s+.02);k.gain.exponentialRampToValueAtTime(.001,s+d);
+ o.connect(k);k.connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+function confetti(){const fx=document.getElementById('fx');fx.innerHTML='';
+ ['🎉','⭐','🍎','🐛','✨'].forEach(e=>{for(let k=0;k<4;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';fx.appendChild(s)}});
+ setTimeout(()=>fx.innerHTML='',4500)}
+function lvUI(){const e=document.getElementById('lv');e.innerHTML='';
+ Object.keys(LV).forEach(k=>{const b=document.createElement('button');b.className='btn'+(lv===k?' on':'');b.textContent=LV[k].t2;
+  b.onclick=()=>{lv=k;lvUI();if(run)reset(true)};e.appendChild(b)})}
+function say(t){const m=document.getElementById('msg');m.textContent=t||'';m.classList.toggle('hide',!t)}
+function place(){let p;do{p=[Math.floor(Math.random()*G),Math.floor(Math.random()*G)]}while(worm.some(s=>s[0]===p[0]&&s[1]===p[1]));apple=p}
+function reset(go){
+  clearInterval(timer);worm=[[6,5],[6,4],[6,3]];dir=[1,0];next=[1,0];score=0;grow=0;place();upd();draw();
+  run=!!go;if(go){say('');timer=setInterval(step,LV[lv].t)}
+}
+function upd(){document.getElementById('score').textContent='🍎 '+score;document.getElementById('best').textContent='🏆 '+best}
+function turn(d){if(d[0]===-dir[0]&&d[1]===-dir[1])return;next=d}
+function step(){
+  dir=next;let h=[worm[0][0]+dir[0],worm[0][1]+dir[1]];
+  if(h[0]<0||h[1]<0||h[0]>=G||h[1]>=G){
+    if(LV[lv].wrap)h=[(h[0]+G)%G,(h[1]+G)%G];else return over('الدودة خبطت بالحيط! 🙈');
+  }
+  if(worm.slice(0,-1).some(s=>s[0]===h[0]&&s[1]===h[1])){
+    if(LV[lv].wrap){worm=worm.slice(0,3);tone(200,.2,'triangle',.15);h=null}else return over('الدودة عضّت ذيلها! 🙈');
+  }
+  if(h){worm.unshift(h);
+    if(h[0]===apple[0]&&h[1]===apple[1]){score++;best=Math.max(best,score);tone(660,.1,'triangle',.18);tone(880,.12,'triangle',.18,.09);place();upd();
+      if(score%5===0){confetti();say('برافو! '+score+' تفاحات! 🎉');setTimeout(()=>{if(run)say('')},900)}}
+    else worm.pop();
+  }
+  draw();
+}
+function over(t){run=false;clearInterval(timer);tone(300,.2,'sine',.16);tone(220,.3,'sine',.16,.2);say(t+'\nأكلت '+score+' تفاحة 🍎');draw()}
+function draw(){
+  c.clearRect(0,0,360,360);
+  for(let r=0;r<G;r++)for(let q=0;q<G;q++){c.fillStyle=(r+q)%2?'#8fd869':'#9be070';c.fillRect(q*S,r*S,S,S)}
+  c.font='26px '+FONT;c.textAlign='center';c.textBaseline='middle';
+  c.fillText('🍎',apple[0]*S+S/2,apple[1]*S+S/2+2);
+  for(let i=worm.length-1;i>=0;i--){
+    const [x,y]=worm[i];c.fillStyle=i%2?'#ff8fc0':'#ff5aa5';
+    if(i===0)c.fillStyle='#e8408b';
+    c.beginPath();c.arc(x*S+S/2,y*S+S/2,i===0?S*.5:S*.44,0,7);c.fill();
+    if(i===0){c.fillStyle='#fff';const ex=dir[1]!==0?7:0,ey=dir[0]!==0?7:0;
+      [[-1,1]].forEach(()=>{[-1,1].forEach(s=>{c.beginPath();c.arc(x*S+S/2+dir[0]*5+ex*s,y*S+S/2+dir[1]*5+ey*s,4.5,0,7);c.fill()})});
+      c.fillStyle='#222';[-1,1].forEach(s=>{c.beginPath();c.arc(x*S+S/2+dir[0]*7+ex*s,y*S+S/2+dir[1]*7+ey*s,2,0,7);c.fill()})}
+  }
+}
+document.querySelector('.u').onclick=()=>turn([0,-1]);
+document.querySelector('.d').onclick=()=>turn([0,1]);
+document.querySelector('.l').onclick=()=>turn([-1,0]);
+document.querySelector('.r').onclick=()=>turn([1,0]);
+addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();turn(m)}});
+let sx,sy;const w=document.getElementById('wrap');
+w.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+w.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  turn(Math.abs(dx)>Math.abs(dy)?[dx>0?1:-1,0]:[0,dy>0?1:-1])});
+document.getElementById('go').onclick=()=>{reset(true);document.getElementById('go').textContent='🔄 من جديد'};
+lvUI();reset(false);
+</script>
+</body>
+</html>

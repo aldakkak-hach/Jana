@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أغنية حرف G</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff3d6; --surface:#ffffff; --ink:#3b2f12; --line:#f2dca0; --g:#1fa65a; --pink:#e8408b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2b2410; --surface:#3d3318; --ink:#fff3d6; --line:#5a4b22; --g:#4fd88a; --pink:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2b2410; --surface:#3d3318; --ink:#fff3d6; --line:#5a4b22; --g:#4fd88a; --pink:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:14px 12px 28px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;text-align:center;font-size:1.8rem;font-weight:800}
+.big{text-align:center;font-size:5rem;font-weight:800;color:var(--g);line-height:1;direction:ltr}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctl button{font:inherit;font-weight:800;font-size:1.15rem;padding:10px 16px;border-radius:16px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ctl button.main{background:var(--g);color:#fff;border-color:var(--g)}
+.ctl button.on{border-color:var(--g);outline:2px solid var(--g)}
+button:focus-visible{outline:3px solid var(--ink)}
+.line{background:var(--surface);border:4px solid var(--line);border-radius:20px;padding:10px 12px;text-align:center;cursor:pointer;width:100%;font:inherit;color:inherit;transition:border-color .15s}
+.line.cur{border-color:var(--g)}
+.txt{direction:ltr;unicode-bidi:isolate;font-size:1.7rem;font-weight:800;line-height:1.5}
+.s{display:inline-block;transition:transform .1s,color .1s}
+.s.g{color:var(--g)}
+.s.on{color:var(--pink);transform:scale(1.35)}
+.sp{display:inline-block;width:.35em}
+.em{font-size:1.9rem;min-height:2.3rem;letter-spacing:.2em}
+#msg{text-align:center;font-size:.95rem;opacity:.75;min-height:1.4rem}
+@media (prefers-reduced-motion:reduce){.s{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>أغنية حرف G 🎶</h1>
+  <div class="big">Gg</div>
+  <div class="ctl">
+    <button class="main" id="play">▶️ غنّوا</button>
+    <button id="stop">⏹ وقف</button>
+    <button id="slow">🐢 بطيء</button>
+  </div>
+  <div id="msg">اضغطوا ▶️ للأغنية كاملة، أو اضغطوا على أي سطر لتسمعوه لحاله</div>
+  <div id="song"></div>
+</main>
+<script>
+const LINES=[
+  {w:['G','G','G','says','guh','guh','guh'],e:'🔤'},
+  {w:['Goat','and','grapes','and','gift','for','you'],e:'🐐 🍇 🎁'},
+  {w:['G','is','for','Gui','~tar','and','game'],e:'🎸 🎮'},
+  {w:['Ghost','and','globe','and','gold','~fish','too'],e:'👻 🌍 🐠'},
+  {w:['G','G','G','says','guh','guh','guh'],e:'🔤'},
+  {w:['Sing','it','with','me','G','G','G'],e:'🎶'}
+];
+const MEL=[['C','C','G','G','A','A','G'],['F','F','E','E','D','D','C'],['G','G','F','F','E','E','D'],['G','G','F','F','E','E','D'],['C','C','G','G','A','A','G'],['F','F','E','E','D','D','C']];
+const HZ={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440};
+const song=document.getElementById('song'), msg=document.getElementById('msg');
+let ctx, token=0, slow=false, timers=[];
+const rows=[];
+LINES.forEach((L,i)=>{
+  const b=document.createElement('button');b.className='line';
+  const t=document.createElement('div');t.className='txt';
+  const spans=[];
+  L.w.forEach((s,k)=>{
+    const cont=s[0]==='~', x=cont?s.slice(1):s;
+    if(k&&!cont){const sp=document.createElement('span');sp.className='sp';t.appendChild(sp)}
+    const el=document.createElement('span');el.className='s'+(!cont&&/^[Gg]/.test(x)?' g':'');el.textContent=x;t.appendChild(el);spans.push(el);
+  });
+  const em=document.createElement('div');em.className='em';em.textContent=L.e;
+  b.appendChild(t);b.appendChild(em);b.onclick=()=>{stop();playLine(i,++token)};
+  song.appendChild(b);rows.push({b,spans});
+});
+const sleep=ms=>new Promise(r=>{const id=setTimeout(r,ms);timers.push(id)});
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=slow?.55:.7;u.pitch=1.3;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function tone(f,t,d){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.05);
+}
+function clear(){rows.forEach(r=>{r.b.classList.remove('cur');r.spans.forEach(s=>s.classList.remove('on'))})}
+function stop(){token++;timers.forEach(clearTimeout);timers=[];try{speechSynthesis.cancel()}catch(e){}clear()}
+async function playLine(i,tk){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  const d=slow?.75:.55, r=rows[i], t0=ctx.currentTime+.1;
+  clear();r.b.classList.add('cur');
+  speak(LINES[i].w.map(s=>s.replace('~','')).join(' ').replace(/^G G G/,'G, G, G').replace(/guh guh guh/,'guh, guh, guh'));
+  MEL[i].forEach((n,k)=>tone(HZ[n],t0+k*d,d*.9));
+  for(let k=0;k<7;k++){
+    if(tk!==token)return;
+    r.spans.forEach(s=>s.classList.remove('on'));r.spans[k].classList.add('on');
+    await sleep(d*1000);
+  }
+  if(tk!==token)return;
+  r.spans.forEach(s=>s.classList.remove('on'));
+  await sleep(250);
+}
+async function playAll(){
+  stop();const tk=++token;
+  for(let i=0;i<LINES.length;i++){if(tk!==token)return;await playLine(i,tk)}
+  if(tk===token){clear();msg.textContent='برافو! 🎉 غنّوا مرة ثانية؟'}
+}
+document.getElementById('play').onclick=()=>{msg.textContent='غنّوا معنا! 🎶';playAll()};
+document.getElementById('stop').onclick=()=>{stop();msg.textContent='اضغطوا ▶️ للأغنية كاملة'};
+const sb=document.getElementById('slow');
+sb.onclick=()=>{slow=!slow;sb.classList.toggle('on',slow);sb.textContent=slow?'🐢 بطيء ✓':'🐢 بطيء'};
+</script>
+</body>
+</html>

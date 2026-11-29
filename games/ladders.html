@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سلالم وثعابين - عمار وجنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe6ff; --surface:#ffffff; --ink:#2f2257; --muted:#8a7db3; --line:#d7c9f5;
+  --c1:#ffffff; --c2:#ffe9a6; --c3:#c9f0e4; --a:#12948c; --j:#e8408b;
+  --ladder:#a8662a; --slide:#e0446a; --die:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1238; --surface:#2a2055; --ink:#f4eeff; --muted:#a99bd6; --line:#43357f;
+    --c1:#33286a; --c2:#4a3b86; --c3:#2c5a62; --a:#47d1c8; --j:#ff82b6;
+    --ladder:#d99b5c; --slide:#ff6f94; --die:#f4eeff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1a1238; --surface:#2a2055; --ink:#f4eeff; --muted:#a99bd6; --line:#43357f;
+  --c1:#33286a; --c2:#4a3b86; --c3:#2c5a62; --a:#47d1c8; --j:#ff82b6;
+  --ladder:#d99b5c; --slide:#ff6f94; --die:#f4eeff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:14px 12px 24px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;text-align:center;font-size:1.8rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{background:var(--surface);border:4px solid var(--line);border-radius:20px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,border-color .2s}
+.p.active{transform:scale(1.05)}
+.p[data-p="a"].active{border-color:var(--a)}
+.p[data-p="j"].active{border-color:var(--j)}
+.p .e{font-size:2rem}
+.p .nm{font-weight:800;font-size:1.4rem}
+.p[data-p="a"] .nm{color:var(--a)} .p[data-p="j"] .nm{color:var(--j)}
+#board{width:100%;height:auto;display:block;direction:ltr;border-radius:22px;border:4px solid var(--line);background:var(--surface)}
+#board text{font-family:inherit}
+.pawn{transition:transform .22s ease-in-out}
+.pawn.slow{transition:transform .7s ease-in-out}
+#status{text-align:center;font-weight:700;font-size:1.25rem;min-height:2.2rem}
+.roll{display:flex;align-items:center;justify-content:center;gap:14px}
+#die{width:84px;height:84px;background:var(--die);border-radius:18px;border:4px solid var(--line);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;gap:2px}
+#die i{border-radius:50%;background:transparent}
+#die i.on{background:#2f2257}
+#die.shake{animation:sh .15s infinite}
+@keyframes sh{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+button#go{font:inherit;font-weight:800;font-size:1.4rem;padding:16px 26px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button#go:disabled{opacity:.45;cursor:default}
+button#go:focus-visible{outline:4px solid var(--a)}
+@media (prefers-reduced-motion:reduce){.pawn,.pawn.slow{transition:none}#die.shake{animation:none}.p{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>سلالم وثعابين</h1>
+  <div class="players">
+    <div class="p" data-p="j" id="pj"><span class="e">🦄</span><span class="nm">جنى</span></div>
+    <div class="p" data-p="a" id="pa"><span class="e">🐻</span><span class="nm">عمار</span></div>
+  </div>
+  <svg id="board" viewBox="0 0 600 600" role="img" aria-label="لوحة اللعب"></svg>
+  <div id="status" aria-live="polite"></div>
+  <div class="roll"><div id="die"></div><button id="go">ارمِ النرد</button></div>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const LADDERS={2:13,8:19,15:26,22:33}, SLIDES={17:6,27:10,31:21,35:24};
+const NAMES={a:'عمار',j:'جنى'}, EMO={a:'🐻',j:'🦄'}, COL={a:'var(--a)',j:'var(--j)'};
+const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const pos={a:1,j:1}; let turn='j', busy=false, ended=false;
+const board=document.getElementById('board'), status=document.getElementById('status'), go=document.getElementById('go'), die=document.getElementById('die');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const cx=n=>{const r=Math.floor((n-1)/6),c=r%2?5-(n-1)%6:(n-1)%6;return[c*100+50,(5-r)*100+50]};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||board).appendChild(e);return e}
+function drawBoard(){
+  for(let n=1;n<=36;n++){
+    const [x,y]=cx(n);
+    el('rect',{x:x-50,y:y-50,width:100,height:100,fill:n===36?'var(--c3)':((Math.floor((n-1)/6)+(n-1))%2?'var(--c2)':'var(--c1)')});
+    const t=el('text',{x:x-44,y:y-26,'font-size':22,'font-weight':700,fill:'var(--muted)'});t.textContent=n;
+  }
+  const f=el('text',{x:cx(36)[0],y:cx(36)[1]+22,'font-size':44,'text-anchor':'middle'});f.textContent='🏆';
+  for(const a in LADDERS){
+    const [x1,y1]=cx(+a),[x2,y2]=cx(LADDERS[a]);
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*9,ny=dx/L*9;
+    el('line',{x1:x1+nx,y1:y1+ny,x2:x2+nx,y2:y2+ny,stroke:'var(--ladder)','stroke-width':7,'stroke-linecap':'round'});
+    el('line',{x1:x1-nx,y1:y1-ny,x2:x2-nx,y2:y2-ny,stroke:'var(--ladder)','stroke-width':7,'stroke-linecap':'round'});
+    for(let k=1;k<L/28;k++){const t=k*28/L;
+      el('line',{x1:x1+dx*t+nx,y1:y1+dy*t+ny,x2:x1+dx*t-nx,y2:y1+dy*t-ny,stroke:'var(--ladder)','stroke-width':6,'stroke-linecap':'round'});}
+  }
+  for(const a in SLIDES){
+    const [x1,y1]=cx(+a),[x2,y2]=cx(SLIDES[a]);
+    const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*50,ny=dx/L*50;
+    el('path',{d:`M${x1} ${y1} Q${mx+nx} ${my+ny} ${x2} ${y2}`,stroke:'var(--slide)','stroke-width':13,fill:'none','stroke-linecap':'round',opacity:.85});
+    const h=el('text',{x:x1,y:y1+14,'font-size':40,'text-anchor':'middle'});h.textContent='🐍';
+  }
+  for(const p of ['a','j']){
+    const g=el('g',{class:'pawn',id:'pw'+p});
+    el('circle',{r:23,fill:'var(--surface)',stroke:COL[p],'stroke-width':6},g);
+    const t=el('text',{y:11,'font-size':30,'text-anchor':'middle'},g);t.textContent=EMO[p];
+  }
+  place('a');place('j');
+}
+function place(p,slow){
+  const g=document.getElementById('pw'+p);g.classList.toggle('slow',!!slow);
+  const [x,y]=cx(pos[p]);g.style.transform=`translate(${x+(p==='a'?-20:20)}px,${y+22}px)`;
+}
+function mark(){
+  document.getElementById('pj').classList.toggle('active',!ended&&turn==='j');
+  document.getElementById('pa').classList.toggle('active',!ended&&turn==='a');
+}
+function face(n){die.innerHTML='';for(let i=0;i<9;i++){const d=document.createElement('i');if(FACES[n].includes(i))d.className='on';die.appendChild(d)}}
+async function roll(){
+  if(busy)return; if(ended){reset();return}
+  busy=true;go.disabled=true;die.classList.add('shake');
+  for(let i=0;i<9;i++){face(1+Math.floor(Math.random()*6));await sleep(70)}
+  const r=1+Math.floor(Math.random()*6);face(r);die.classList.remove('shake');
+  const p=turn; status.textContent=NAMES[p]+' رمت '+r; status.textContent=p==='a'?'عمار رمى '+r:'جنى رمت '+r;
+  await sleep(350);
+  for(let k=0;k<r&&pos[p]<36;k++){pos[p]++;place(p);await sleep(260)}
+  if(pos[p]<36&&(LADDERS[pos[p]]||SLIDES[pos[p]])){
+    const up=!!LADDERS[pos[p]];
+    status.textContent=up?'سلّم! 🪜 طلعت لفوق':'ثعبان! 🐍 نزلت لتحت';
+    await sleep(500);pos[p]=LADDERS[pos[p]]||SLIDES[pos[p]];place(p,true);await sleep(800);
+  }
+  if(pos[p]>=36){
+    ended=true;status.textContent='🎉 '+(p==='j'?'فازت جنى!':'فاز عمار!');
+    go.textContent='لعبة جديدة';mark();
+  } else if(r===6){
+    status.textContent='رقم ٦! '+NAMES[p]+' ترمي مرة ثانية';if(p==='a')status.textContent='رقم ٦! عمار يرمي مرة ثانية';
+  } else {
+    turn=p==='a'?'j':'a';status.textContent='دور '+NAMES[turn];mark();
+  }
+  busy=false;go.disabled=false;
+}
+function reset(){
+  pos.a=1;pos.j=1;place('a');place('j');turn='j';ended=false;
+  go.textContent='ارمِ النرد';status.textContent='جنى تبدأ أول';face(1);mark();
+}
+go.onclick=roll;
+drawBoard();face(1);status.textContent='جنى تبدأ أول';mark();
+</script>
+</body>
+</html>

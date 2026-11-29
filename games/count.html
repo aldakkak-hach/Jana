@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كم عددهم؟ - عمار وجنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6c2; --surface:#ffffff; --ink:#3a2e63; --line:#f0e08a;
+  --a:#12948c; --j:#e8408b; --b1:#ff8a3d; --b2:#3d8bff; --b3:#2fbf71; --ok:#2fbf71; --no:#e8564a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2a2447; --surface:#3a3263; --ink:#fff6c2; --line:#51478a;
+    --a:#47d1c8; --j:#ff82b6; --b1:#e8742a; --b2:#3d78e0; --b3:#24a35f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2a2447; --surface:#3a3263; --ink:#fff6c2; --line:#51478a;
+  --a:#47d1c8; --j:#ff82b6; --b1:#e8742a; --b2:#3d78e0; --b3:#24a35f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:16px 14px 26px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{background:var(--surface);border:4px solid var(--line);border-radius:20px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,border-color .2s}
+.p.active{transform:scale(1.05)}
+.p[data-p="a"].active{border-color:var(--a)}
+.p[data-p="j"].active{border-color:var(--j)}
+.p .e{font-size:1.9rem}
+.nm{font-weight:800;font-size:1.4rem}
+.p[data-p="a"] .nm{color:var(--a)} .p[data-p="j"] .nm{color:var(--j)}
+.sc{font-weight:800;font-size:1.9rem}
+#status{text-align:center;font-weight:800;font-size:1.5rem;min-height:2.3rem}
+#stage{background:var(--surface);border:4px solid var(--line);border-radius:24px;min-height:200px;padding:16px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px 10px;font-size:3.4rem;line-height:1.15}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{font:inherit;font-weight:800;font-size:3rem;padding:12px 0;border:0;border-radius:22px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.opt:nth-child(1){background:var(--b1)} .opt:nth-child(2){background:var(--b2)} .opt:nth-child(3){background:var(--b3)}
+.opt:focus-visible{outline:4px solid var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);outline:5px solid var(--ink)}
+.opt.wrong{background:var(--no);animation:sh .3s}
+.opt.dim{opacity:.4}
+@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+button.again{font:inherit;font-weight:800;font-size:1.25rem;padding:13px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:none}
+button.again:focus-visible{outline:4px solid var(--a)}
+@media (prefers-reduced-motion:reduce){.p{transition:none}.opt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>كم عددهم؟</h1>
+  <div class="players">
+    <div class="p" data-p="j" id="pj"><span class="e">🦄</span><span class="nm">جنى</span><span class="sc" id="sj">0</span></div>
+    <div class="p" data-p="a" id="pa"><span class="e">🐻</span><span class="nm">عمار</span><span class="sc" id="sa">0</span></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="stage" aria-live="polite"></div>
+  <div class="opts" id="opts"></div>
+  <button class="again" id="again">لعبة جديدة</button>
+</main>
+<script>
+const THINGS=['🐰','🐱','🐶','🐸','🐥','🐻','🦁','🐼','🍎','⭐','🍓','🚗'];
+const NAMES={j:'جنى',a:'عمار'};
+const TOTAL=10;
+const stage=document.getElementById('stage'), opts=document.getElementById('opts'), status=document.getElementById('status'), again=document.getElementById('again');
+let q, first='j', score, locked, correct;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const who=()=>(q%2===0)?first:(first==='j'?'a':'j');
+function mark(p){
+  document.getElementById('pj').classList.toggle('active',p==='j');
+  document.getElementById('pa').classList.toggle('active',p==='a');
+}
+function start(){
+  q=0;score={j:0,a:0};
+  document.getElementById('sj').textContent=0;document.getElementById('sa').textContent=0;
+  again.style.display='none';ask();
+}
+function ask(){
+  const p=who();locked=false;
+  correct=1+Math.floor(Math.random()*8);
+  const thing=THINGS[Math.floor(Math.random()*THINGS.length)];
+  stage.textContent='';
+  for(let i=0;i<correct;i++){const s=document.createElement('span');s.textContent=thing;stage.appendChild(s)}
+  const set=new Set([correct]);
+  while(set.size<3)set.add(1+Math.floor(Math.random()*10));
+  opts.innerHTML='';
+  shuffle([...set]).forEach(n=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=n;b.onclick=()=>answer(b,n,p);opts.appendChild(b);
+  });
+  status.textContent='دور '+NAMES[p]+' - كم عددهم؟';mark(p);
+}
+function answer(b,n,p){
+  if(locked)return;locked=true;
+  const all=[...opts.children];
+  if(n===correct){
+    score[p]++;document.getElementById('s'+p).textContent=score[p];
+    b.classList.add('right');status.textContent='برافو '+NAMES[p]+'! 🎉';
+  } else {
+    b.classList.add('wrong');
+    all.forEach(x=>{if(+x.textContent===correct)x.classList.add('right')});
+    status.textContent='الجواب '+correct+'، المرة الجاية! 💪';
+  }
+  all.forEach(x=>{x.disabled=true;if(!x.classList.contains('right')&&!x.classList.contains('wrong'))x.classList.add('dim')});
+  setTimeout(()=>{
+    q++;
+    if(q>=TOTAL){
+      const d=score.j-score.a;
+      status.textContent=d===0?'تعادل! 🤝':(d>0?'🎉 فازت جنى!':'🎉 فاز عمار!');
+      mark(null);again.style.display='block';
+      first=first==='j'?'a':'j';
+    } else ask();
+  },1500);
+}
+again.onclick=start;
+start();
+</script>
+</body>
+</html>

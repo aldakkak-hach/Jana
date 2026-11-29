@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة الذاكرة - عمار وجنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f7ff; --surface:#ffffff; --ink:#27345a; --line:#cfe3f1;
+  --a:#1fa8a0; --j:#ff5d9e; --back:#ffc83d; --done:#d9f5c9;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#172344; --surface:#233160; --ink:#f3f7ff; --line:#36467f;
+    --a:#47d1c8; --j:#ff82b6; --back:#e0a81f; --done:#2f5a3a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#172344; --surface:#233160; --ink:#f3f7ff; --line:#36467f;
+  --a:#47d1c8; --j:#ff82b6; --back:#e0a81f; --done:#2f5a3a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:460px;padding:16px 14px 26px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{background:var(--surface);border:4px solid var(--line);border-radius:22px;padding:8px 10px;text-align:center;transition:transform .2s,border-color .2s}
+.p.active{transform:scale(1.05)}
+.p[data-p="a"].active{border-color:var(--a)}
+.p[data-p="j"].active{border-color:var(--j)}
+.nm{font-weight:800;font-size:1.4rem;line-height:1.2}
+.p[data-p="a"] .nm{color:var(--a)} .p[data-p="j"] .nm{color:var(--j)}
+.sc{font-weight:800;font-size:2rem;line-height:1.1}
+#status{text-align:center;font-weight:700;font-size:1.3rem;min-height:2.1rem}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{aspect-ratio:1;border:0;padding:0;background:transparent;perspective:600px;cursor:pointer;font:inherit}
+.card:focus-visible{outline:4px solid var(--ink);border-radius:20px}
+.in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.card.up .in,.card.ok .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:20px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{background:var(--back);font-size:2.6rem;font-weight:800;color:#fff;border:4px solid rgba(0,0,0,.08)}
+.front{background:var(--surface);border:4px solid var(--line);font-size:3.4rem;transform:rotateY(180deg)}
+.card.ok .front{background:var(--done);border-color:var(--a)}
+@media (prefers-reduced-motion:reduce){.in{transition:none}.p{transition:none}}
+button.again{font:inherit;font-weight:800;font-size:1.2rem;padding:12px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.again:focus-visible{outline:4px solid var(--a)}
+</style>
+</head>
+<body>
+<main>
+  <h1>لعبة الذاكرة</h1>
+  <div class="players">
+    <div class="p" data-p="a" id="pa"><div class="nm">عمار</div><div class="sc" id="sa">0</div></div>
+    <div class="p" data-p="j" id="pj"><div class="nm">جنى</div><div class="sc" id="sj">0</div></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="grid"></div>
+  <button class="again" id="again">لعبة جديدة</button>
+</main>
+<script>
+const EMOJIS=['🐱','🐶','🐰','🐸','🦁','🐼'];
+const NAMES={a:'عمار',j:'جنى'};
+const grid=document.getElementById('grid'), status=document.getElementById('status');
+let deck=[], up=[], lock=false, turn='j', score={a:0,j:0}, left=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mark(){
+  document.getElementById('pa').classList.toggle('active',left>0&&turn==='a');
+  document.getElementById('pj').classList.toggle('active',left>0&&turn==='j');
+}
+function start(){
+  deck=shuffle([...EMOJIS,...EMOJIS]); up=[]; lock=false; left=EMOJIS.length;
+  score={a:0,j:0}; document.getElementById('sa').textContent=0; document.getElementById('sj').textContent=0;
+  turn=turn==='a'?'j':'a';
+  grid.innerHTML='';
+  deck.forEach((e,i)=>{
+    const c=document.createElement('button');
+    c.className='card'; c.setAttribute('aria-label','بطاقة '+(i+1));
+    c.innerHTML='<div class="in"><div class="f back">؟</div><div class="f front">'+e+'</div></div>';
+    c.onclick=()=>flip(i,c); grid.appendChild(c);
+  });
+  status.textContent='دور '+NAMES[turn]; mark();
+}
+function flip(i,c){
+  if(lock||c.classList.contains('up')||c.classList.contains('ok'))return;
+  c.classList.add('up'); up.push({i,c});
+  if(up.length<2)return;
+  lock=true;
+  const [x,y]=up;
+  if(deck[x.i]===deck[y.i]){
+    setTimeout(()=>{
+      x.c.classList.replace('up','ok'); y.c.classList.replace('up','ok');
+      score[turn]++; document.getElementById('s'+turn).textContent=score[turn];
+      left--; up=[]; lock=false;
+      if(left===0){
+        const w=score.a===score.j?'تعادل! 🤝':'فازت '+(score.j>score.a?'جنى':'عمار')+'! 🎉';
+        status.textContent=w.replace('فازت عمار','فاز عمار');
+      } else status.textContent='برافو '+NAMES[turn]+'! العبي مرة ثانية'.replace('العبي','العب'+(turn==='j'?'ي':''));
+      mark();
+    },500);
+  } else {
+    setTimeout(()=>{
+      x.c.classList.remove('up'); y.c.classList.remove('up');
+      up=[]; lock=false; turn=turn==='a'?'j':'a';
+      status.textContent='دور '+NAMES[turn]; mark();
+    },1000);
+  }
+}
+document.getElementById('again').onclick=start;
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة الحروف - عمار وجنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf8d8; --surface:#ffffff; --ink:#2c3a1f; --line:#cfe8ad;
+  --a:#12948c; --j:#e8408b; --b1:#ff8a3d; --b2:#3d8bff; --b3:#8a5cf0; --ok:#2fbf71; --no:#e8564a; --hi:#e8408b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1d2a17; --surface:#2b3d22; --ink:#eaf8d8; --line:#43603a;
+    --a:#47d1c8; --j:#ff82b6; --b1:#e8742a; --b2:#3d78e0; --b3:#7a4fe0; --hi:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1d2a17; --surface:#2b3d22; --ink:#eaf8d8; --line:#43603a;
+  --a:#47d1c8; --j:#ff82b6; --b1:#e8742a; --b2:#3d78e0; --b3:#7a4fe0; --hi:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:16px 14px 26px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{background:var(--surface);border:4px solid var(--line);border-radius:20px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,border-color .2s}
+.p.active{transform:scale(1.05)}
+.p[data-p="a"].active{border-color:var(--a)}
+.p[data-p="j"].active{border-color:var(--j)}
+.p .e{font-size:1.9rem}
+.nm{font-weight:800;font-size:1.4rem}
+.p[data-p="a"] .nm{color:var(--a)} .p[data-p="j"] .nm{color:var(--j)}
+.sc{font-weight:800;font-size:1.9rem}
+#status{text-align:center;font-weight:800;font-size:1.3rem;min-height:2.3rem}
+#stage{background:var(--surface);border:4px solid var(--line);border-radius:24px;min-height:220px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+#emo{font-size:4.2rem;line-height:1.1;min-height:1px}
+#big{font-weight:800;font-size:6.5rem;line-height:1.1}
+#big.word{font-size:3.8rem}
+#big .hi{color:var(--hi)}
+#cap{font-weight:700;font-size:1.15rem;opacity:.75;min-height:1.5rem}
+#say{position:absolute;top:10px;inset-inline-start:10px;font-size:1.8rem;background:transparent;border:0;cursor:pointer;display:none}
+#say:focus-visible{outline:3px solid var(--ink);border-radius:10px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{font:inherit;font-weight:800;font-size:3.4rem;padding:12px 4px;border:0;border-radius:22px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);line-height:1.2}
+.opt.nm2{font-size:1.5rem;padding:10px 4px}
+.opt.nm2 b{display:block;font-size:2.4rem;line-height:1.2;font-weight:400}
+.opt:nth-child(1){background:var(--b1)} .opt:nth-child(2){background:var(--b2)} .opt:nth-child(3){background:var(--b3)}
+.opt:focus-visible{outline:4px solid var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);outline:5px solid var(--ink)}
+.opt.wrong{background:var(--no);animation:sh .3s}
+.opt.dim{opacity:.4}
+@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+button.again{font:inherit;font-weight:800;font-size:1.25rem;padding:13px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:none}
+button.again:focus-visible{outline:4px solid var(--a)}
+@media (prefers-reduced-motion:reduce){.p{transition:none}.opt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>لعبة الحروف</h1>
+  <div class="players">
+    <div class="p" data-p="j" id="pj"><span class="e">🦄</span><span class="nm">جنى</span><span class="sc" id="sj">0</span></div>
+    <div class="p" data-p="a" id="pa"><span class="e">🐻</span><span class="nm">عمار</span><span class="sc" id="sa">0</span></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="stage"><button id="say" aria-label="اسمع الكلمة">🔊</button><div id="emo"></div><div id="big"></div><div id="cap"></div></div>
+  <div class="opts" id="opts"></div>
+  <button class="again" id="again">لعبة جديدة</button>
+</main>
+<script>
+const LETTERS=['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+const WORDS=`أسد|🦁 أرنب|🐰 أناناس|🍍 بطة|🦆 بقرة|🐄 بطيخ|🍉 بالون|🎈 تفاحة|🍎 تمساح|🐊 تاج|👑 ثعلب|🦊 ثعبان|🐍 ثلج|❄️ ثوم|🧄 جمل|🐪 جزر|🥕 جرس|🔔 حصان|🐴 حوت|🐋 حلزون|🐌 خروف|🐑 خيار|🥒 خوخ|🍑 دجاجة|🐔 دب|🐻 دلفين|🐬 دراجة|🚲 ذرة|🌽 ذئب|🐺 ذبابة|🪰 رعد|⛈️ روبوت|🤖 رز|🍚 زرافة|🦒 زهرة|🌸 زيتون|🫒 سمكة|🐟 سلحفاة|🐢 سيارة|🚗 ساعة|⏰ شمس|☀️ شجرة|🌳 شمعة|🕯️ صاروخ|🚀 صقر|🦅 صندوق|📦 ضفدع|🐸 ضوء|🔦 ضرس|🦷 طائرة|✈️ طاووس|🦚 طبل|🥁 ظرف|✉️ ظفر|💅 عصفور|🐦 عنب|🍇 عين|👁️ غيمة|☁️ غزال|🦌 غابة|🌲 فيل|🐘 فراشة|🦋 فراولة|🍓 فطر|🍄 قمر|🌙 قطة|🐱 قرد|🐒 قلب|❤️ كلب|🐶 كتاب|📖 كرة|⚽ كمبيوتر|💻 ليمون|🍋 لعبة|🧸 لسان|👅 موز|🍌 مفتاح|🔑 مظلة|☂️ ماء|💧 نحلة|🐝 نجمة|⭐ نمر|🐅 نظارة|👓 هدية|🎁 هاتف|📱 هليكوبتر|🚁 وردة|🌹 ورقة|🍃 ولد|👦 يد|✋ يمامة|🕊️ يخت|🛥️ يوسفي|🍊`.split(' ').map(s=>{const[w,e]=s.split('|');return{w,e}});
+const FAMILY=[['جنى','👧','جنى'],['عمار','👨','بابا'],['جمال','👦','أخو جنى'],['جوى','👧','أخت جنى'],['غيداء','👩','ماما'],['سيف','👦','ابن العمة'],['زيد','👦','ابن العمة'],['سيلينا','👧','ابنة العمة']].map(([w,e,c])=>({w,e,c,fam:1}));
+const ITEMS=[...WORDS,...FAMILY];
+const NAMES={j:'جنى',a:'عمار'}, TOTAL=10;
+const emo=document.getElementById('emo'), big=document.getElementById('big'), cap=document.getElementById('cap'), say=document.getElementById('say');
+const opts=document.getElementById('opts'), status=document.getElementById('status'), again=document.getElementById('again');
+const key=f=>{const c=f.w[0];return 'أإآا'.includes(c)?'أ':c};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let q, start1='j', score, locked, cur, recent=[];
+const who=()=>(q%2===0)?start1:(start1==='j'?'a':'j');
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function mark(p){
+  document.getElementById('pj').classList.toggle('active',p==='j');
+  document.getElementById('pa').classList.toggle('active',p==='a');
+}
+function begin(){
+  q=0;score={j:0,a:0};
+  document.getElementById('sj').textContent=0;document.getElementById('sa').textContent=0;
+  again.style.display='none';ask();
+}
+function showItem(f,hi){
+  emo.textContent=f.e;big.className='word';big.innerHTML='';
+  const s=document.createElement('span');s.textContent=f.w[0];if(hi)s.className='hi';
+  big.appendChild(s);big.appendChild(document.createTextNode(f.w.slice(1)));
+  cap.textContent=f.c||'';
+}
+function chooseItem(){
+  let pool=(Math.random()<.3?FAMILY:WORDS).filter(x=>!recent.includes(x));
+  if(!pool.length)pool=ITEMS;
+  const f=pick(pool);recent.push(f);if(recent.length>14)recent.shift();return f;
+}
+function ask(){
+  const p=who();locked=false;
+  const f=chooseItem(), L=key(f);
+  const mode=Math.random()<.5?'w2l':'l2w';
+  cur={f,mode,L};opts.innerHTML='';
+  let choices;
+  if(mode==='w2l'){
+    showItem(f,false);say.style.display='block';
+    status.textContent='دور '+NAMES[p]+': بأي حرف تبدأ هالكلمة؟';
+    choices=shuffle([L,...shuffle(LETTERS.filter(x=>x!==L)).slice(0,2)]).map(x=>({h:x,ok:x===L}));
+  } else {
+    emo.textContent='';cap.textContent='';big.className='';big.textContent=L;say.style.display='none';
+    status.textContent='دور '+NAMES[p]+': أي كلمة تبدأ بهذا الحرف؟';
+    const ds=[];
+    for(const o of shuffle([...ITEMS])){if(key(o)!==L&&!ds.some(d=>key(d)===key(o)))ds.push(o);if(ds.length===2)break}
+    choices=shuffle([f,...ds]).map(x=>({h:'<b>'+x.e+'</b>'+x.w,ok:key(x)===L,nm:1}));
+  }
+  choices.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='opt'+(c.nm?' nm2':'');b.innerHTML=c.h;b.dataset.ok=c.ok?1:0;
+    b.onclick=()=>answer(b,c.ok,p);opts.appendChild(b);
+  });
+  mark(p);
+}
+function answer(b,ok,p){
+  if(locked)return;locked=true;
+  const all=[...opts.children];
+  if(ok){score[p]++;document.getElementById('s'+p).textContent=score[p];b.classList.add('right');status.textContent='برافو '+NAMES[p]+'! 🎉'}
+  else{b.classList.add('wrong');all.forEach(x=>{if(x.dataset.ok==='1')x.classList.add('right')});status.textContent='الجواب الصحيح بالأخضر، المرة الجاية! 💪'}
+  showItem(cur.f,true);say.style.display='block';speak(cur.f.w);
+  all.forEach(x=>{x.disabled=true;if(!x.classList.contains('right')&&!x.classList.contains('wrong'))x.classList.add('dim')});
+  setTimeout(()=>{
+    q++;
+    if(q>=TOTAL){
+      const d=score.j-score.a;
+      status.textContent=d===0?'تعادل! 🤝':(d>0?'🎉 فازت جنى!':'🎉 فاز عمار!');
+      mark(null);again.style.display='block';start1=start1==='j'?'a':'j';
+    } else ask();
+  },2300);
+}
+say.onclick=()=>speak(cur.f.w);
+again.onclick=begin;
+begin();
+</script>
+</body>
+</html>

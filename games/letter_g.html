@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حرف G مع جنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff3d6; --surface:#ffffff; --ink:#3b2f12; --line:#f2dca0; --g:#1fa65a; --pink:#e8408b; --no:#e8564a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2b2410; --surface:#3d3318; --ink:#fff3d6; --line:#5a4b22; --g:#4fd88a; --pink:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2b2410; --surface:#3d3318; --ink:#fff3d6; --line:#5a4b22; --g:#4fd88a; --pink:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:14px 12px 26px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:1.7rem;font-weight:800}
+.stars{font-weight:800;font-size:1.5rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{font:inherit;font-weight:700;font-size:.95rem;padding:8px 2px;border-radius:14px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.2}
+.tabs button .i{display:block;font-size:1.5rem}
+.tabs button.on{border-color:var(--g);background:var(--g);color:#fff}
+button:focus-visible{outline:3px solid var(--ink)}
+.en{direction:ltr;unicode-bidi:isolate}
+.hi{color:var(--g)}
+.card{background:var(--surface);border:4px solid var(--line);border-radius:24px;padding:14px;text-align:center}
+.big{font-size:7rem;font-weight:800;line-height:1.05;color:var(--g)}
+.btn{font:inherit;font-weight:800;font-size:1.15rem;padding:10px 16px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin:4px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.w{background:var(--surface);border:4px solid var(--line);border-radius:20px;padding:8px 4px;cursor:pointer;font:inherit;color:inherit}
+.w .e{font-size:3rem;line-height:1.1;display:block}
+.w .t{font-weight:800;font-size:1.2rem}
+.w.big2 .e{font-size:4.2rem}
+.w.right{border-color:var(--g);background:rgba(31,166,90,.18)}
+.w.wrong{border-color:var(--no);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+#cv{width:100%;background:var(--surface);border:4px solid var(--line);border-radius:24px;touch-action:none;display:block}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cell{aspect-ratio:1;font:inherit;font-weight:800;font-size:2.8rem;border-radius:20px;border:4px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.cell.right{background:var(--g);color:#fff;border-color:var(--g)}
+.cell.wrong{animation:sh .3s;border-color:var(--no)}
+#msg{text-align:center;font-weight:800;font-size:1.25rem;min-height:1.9rem}
+.note{text-align:center;font-size:.9rem;opacity:.7}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#fx span{animation:none;opacity:0}.w.wrong,.cell.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>حرف <span class="en">G</span> مع جنى</h1><div class="stars" id="stars">⭐ 0</div></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="view"></div>
+  <div class="note" id="note"></div>
+</main>
+<div id="fx"></div>
+<script>
+const GW=[['Goat','🐐'],['Grapes','🍇'],['Gift','🎁'],['Guitar','🎸'],['Ghost','👻'],['Gorilla','🦍'],['Globe','🌍'],['Glasses','👓'],['Game','🎮'],['Girl','👧'],['Grass','🌱'],['Goldfish','🐠']];
+const NW=[['Apple','🍎'],['Ball','⚽'],['Cat','🐱'],['Dog','🐶'],['Egg','🥚'],['Fish','🐟'],['Hat','🎩'],['Kite','🪁'],['Lion','🦁'],['Moon','🌙'],['Sun','☀️'],['Banana','🍌'],['Duck','🦆'],['Cow','🐄'],['Bee','🐝'],['Car','🚗'],['House','🏠'],['Star','⭐'],['Pizza','🍕'],['Cake','🎂']];
+const TABS=[['learn','👂','تعلّمي'],['trace','✏️','ارسمي'],['pick','🖼️','اختاري'],['find','🔎','دوّري']];
+let mode='learn', stars=0;
+const view=document.getElementById('view'), msg=document.getElementById('msg');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function speak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate||.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function addStar(n){stars+=n||1;document.getElementById('stars').textContent='⭐ '+stars}
+function say(t){msg.textContent=t}
+function confetti(){
+  const fx=document.getElementById('fx');fx.innerHTML='';
+  ['🎉','⭐','🎈','🦄','✨'].forEach(e=>{for(let k=0;k<5;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';fx.appendChild(s)}});
+  setTimeout(()=>fx.innerHTML='',5000);
+}
+function hl(w){return '<span class="hi">'+w[0]+'</span>'+w.slice(1)}
+function tabs(){
+  const t=document.getElementById('tabs');t.innerHTML='';
+  TABS.forEach(([k,i,n])=>{const b=document.createElement('button');b.innerHTML='<span class="i">'+i+'</span>'+n;b.className=mode===k?'on':'';b.onclick=()=>{mode=k;go()};t.appendChild(b)});
+}
+function go(){tabs();say('');document.getElementById('note').textContent='';({learn,trace,pickRound,find})[mode==='pick'?'pickRound':mode]();}
+
+/* 1. learn */
+function learn(){
+  view.innerHTML='<div class="card"><div class="big en">Gg</div>'+
+   '<button class="btn" id="b1">🔊 اسم الحرف</button><button class="btn" id="b2">🔊 صوت الحرف</button></div><div class="grid3" id="g"></div>';
+  document.getElementById('b1').onclick=()=>{speak('G');say('اسمه جي: G')};
+  document.getElementById('b2').onclick=()=>{speak('guh',.6);say('صوته: غ غ غ')};
+  const g=document.getElementById('g');
+  GW.forEach(([w,e])=>{
+    const b=document.createElement('button');b.className='w';b.innerHTML='<span class="e">'+e+'</span><span class="t en">'+hl(w)+'</span>';
+    b.onclick=()=>{speak('G is for '+w.toLowerCase());say('G is for '+w)};g.appendChild(b);
+  });
+  say('اضغطي على الحرف والصور لتسمعي');
+}
+
+/* 2. trace */
+function trace(){
+  let up=true;
+  view.innerHTML='<canvas id="cv" width="360" height="320"></canvas><div style="text-align:center"><button class="btn" id="sw">G / g</button><button class="btn" id="cl">🧽 امسحي</button><button class="btn" id="hr">🔊</button></div>';
+  const cv=document.getElementById('cv'), c=cv.getContext('2d');
+  function ghost(){
+    c.clearRect(0,0,360,320);c.font='800 270px "Baloo Bhaijaan 2",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=5;c.setLineDash([14,12]);c.strokeStyle='rgba(120,120,120,.6)';c.fillStyle='rgba(150,150,150,.18)';
+    const ch=up?'G':'g';c.fillText(ch,180,175);c.strokeText(ch,180,175);c.setLineDash([]);
+  }
+  ghost();
+  let d=false,lx,ly;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*320/r.height]};
+  cv.onpointerdown=e=>{d=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pos(e);dot(lx,ly)};
+  cv.onpointermove=e=>{if(!d)return;const[x,y]=pos(e);c.strokeStyle='#e8408b';c.lineWidth=18;c.lineCap='round';c.beginPath();c.moveTo(lx,ly);c.lineTo(x,y);c.stroke();lx=x;ly=y};
+  cv.onpointerup=cv.onpointercancel=()=>{d=false};
+  function dot(x,y){c.fillStyle='#e8408b';c.beginPath();c.arc(x,y,9,0,7);c.fill()}
+  document.getElementById('sw').onclick=()=>{up=!up;ghost()};
+  document.getElementById('cl').onclick=ghost;
+  document.getElementById('hr').onclick=()=>speak('G');
+  say('ارسمي الحرف بإصبعك فوق النقط');
+  document.getElementById('note').textContent='اضغطي G / g للتبديل بين الكبير والصغير';
+}
+
+/* 3. pick */
+function pickRound(){
+  const gw=pick(GW), others=shuffle([...NW]).slice(0,2);
+  const opts=shuffle([gw,...others]);
+  view.innerHTML='<div class="card"><div class="big en" style="font-size:4rem">G ?</div><button class="btn" id="rp">🔊 اسمعي السؤال</button></div><div class="grid3" id="g"></div>';
+  const ask=()=>speak('Which one starts with G?');
+  document.getElementById('rp').onclick=ask;
+  const g=document.getElementById('g');let done=false;
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.className='w big2';b.innerHTML='<span class="e">'+o[1]+'</span><span class="t en">'+o[0]+'</span>';
+    b.onclick=()=>{
+      if(done)return;speak(o[0]);
+      if(o===gw){done=true;b.classList.add('right');say('برافو! '+o[0]+' يبدأ بـ G 🎉');addStar();setTimeout(()=>speak('Great job! G is for '+o[0].toLowerCase()),900);setTimeout(pickRound,3200)}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say('جرّبي مرة ثانية 💪')}
+    };g.appendChild(b);
+  });
+  say('أي صورة اسمها يبدأ بحرف G؟');
+  setTimeout(ask,300);
+}
+
+/* 4. find */
+function find(){
+  const L=['C','O','Q','J','P','B','R','D','S','U','c','o','q','j','p','b','y','a','e'];
+  const gs=5, cells=shuffle([...Array(gs).fill(0).map((_,i)=>i%2?'g':'G'),...shuffle(L).slice(0,12-gs+4)]).slice(0,16);
+  const total=cells.filter(x=>x==='G'||x==='g').length;
+  let got=0;
+  view.innerHTML='<div class="cells en" id="c"></div>';
+  const c=document.getElementById('c');
+  cells.forEach(ch=>{
+    const b=document.createElement('button');b.className='cell';b.textContent=ch;
+    b.onclick=()=>{
+      if(b.classList.contains('right'))return;
+      if(ch==='G'||ch==='g'){b.classList.add('right');got++;speak('G');say('لقيتي '+got+' من '+total);
+        if(got===total){addStar(2);say('🎉 برافو جنى! لقيتي كل الـ G');confetti();setTimeout(()=>speak('Great job!'),700);setTimeout(find,4500)}}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');speak(ch);say('هذا مش G، كمّلي دوّري 🔎')}
+    };c.appendChild(b);
+  });
+  say('دوّري على كل حرف G (كبير وصغير)');
+  document.getElementById('note').textContent='فيه '+total+' حروف G';
+}
+go();
+</script>
+</body>
+</html>

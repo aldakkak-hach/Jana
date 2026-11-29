@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة إكس أو</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4e0; --surface:#ffffff; --ink:#2b2350; --muted:#6b6490;
+  --x:#ff5d73; --o:#1fa8a0; --line:#e8dcc4; --win:#ffe27a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1d1838; --surface:#2a2350; --ink:#fff4e0; --muted:#b4acd8;
+    --x:#ff7a8c; --o:#47d1c8; --line:#3d3470; --win:#5b4a12; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1d1838; --surface:#2a2350; --ink:#fff4e0; --muted:#b4acd8;
+  --x:#ff7a8c; --o:#47d1c8; --line:#3d3470; --win:#5b4a12; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:20px 16px 28px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;text-align:center;font-size:2rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{background:var(--surface);border:3px solid var(--line);border-radius:20px;padding:10px 12px;text-align:center;transition:border-color .2s,transform .2s}
+.p.active{transform:scale(1.04)}
+.p[data-s="X"].active{border-color:var(--x)}
+.p[data-s="O"].active{border-color:var(--o)}
+.p input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:1.15rem;text-align:center;padding:2px}
+.p input:focus-visible{outline:3px solid var(--muted);border-radius:8px}
+.sym{font-weight:800;font-size:1.6rem;line-height:1}
+.p[data-s="X"] .sym{color:var(--x)} .p[data-s="O"] .sym{color:var(--o)}
+.score{font-size:2.2rem;font-weight:800;line-height:1.1}
+#status{text-align:center;font-weight:700;font-size:1.35rem;min-height:2.2rem}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+.c{aspect-ratio:1;background:var(--surface);border:3px solid var(--line);border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;color:inherit}
+.c:focus-visible{outline:4px solid var(--muted)}
+.c:disabled{cursor:default}
+.c.win{background:var(--win)}
+.c svg{width:60%;height:60%;pointer-events:none}
+.c.pop svg{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.c.pop svg{animation:none}.p{transition:none}}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;font:inherit;font-weight:700;font-size:1.1rem;padding:12px;border-radius:16px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btns button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns button:focus-visible{outline:4px solid var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>إكس أو</h1>
+  <div class="players">
+    <div class="p" data-s="X" id="pX"><div class="sym">X</div><input id="nX" value="أنا" maxlength="12" aria-label="اسم اللاعب X"><div class="score" id="sX">0</div></div>
+    <div class="p" data-s="O" id="pO"><div class="sym">O</div><input id="nO" value="بنتي" maxlength="12" aria-label="اسم اللاعب O"><div class="score" id="sO">0</div></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="board" role="grid" aria-label="لوحة اللعب"></div>
+  <div class="btns">
+    <button class="main" id="again">جولة جديدة</button>
+    <button id="reset">صفّر النقاط</button>
+  </div>
+</main>
+<script>
+const X_SVG='<svg viewBox="0 0 100 100"><path d="M20 20L80 80M80 20L20 80" stroke="var(--x)" stroke-width="16" stroke-linecap="round" fill="none"/></svg>';
+const O_SVG='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" stroke="var(--o)" stroke-width="16" fill="none"/></svg>';
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells=Array(9).fill(null), turn='X', first='X', over=false, score={X:0,O:0};
+const board=document.getElementById('board'), status=document.getElementById('status');
+const name=s=>document.getElementById('n'+s).value.trim()||(s==='X'?'اللاعب X':'اللاعب O');
+const btns=[];
+for(let i=0;i<9;i++){
+  const b=document.createElement('button');
+  b.className='c'; b.setAttribute('aria-label','خانة '+(i+1));
+  b.onclick=()=>play(i); board.appendChild(b); btns.push(b);
+}
+function mark(){
+  document.getElementById('pX').classList.toggle('active',!over&&turn==='X');
+  document.getElementById('pO').classList.toggle('active',!over&&turn==='O');
+}
+function say(t){status.textContent=t}
+function play(i){
+  if(over||cells[i])return;
+  cells[i]=turn;
+  btns[i].innerHTML=turn==='X'?X_SVG:O_SVG;
+  btns[i].classList.add('pop'); btns[i].disabled=true;
+  const w=LINES.find(l=>l.every(k=>cells[k]===turn));
+  if(w){
+    over=true; score[turn]++;
+    w.forEach(k=>btns[k].classList.add('win'));
+    document.getElementById('s'+turn).textContent=score[turn];
+    say('🎉 فاز '+name(turn)+'!');
+    btns.forEach(b=>b.disabled=true);
+  } else if(cells.every(Boolean)){
+    over=true; say('تعادل! 🤝');
+  } else {
+    turn=turn==='X'?'O':'X'; say('دور '+name(turn));
+  }
+  mark();
+}
+function newRound(){
+  cells=Array(9).fill(null); over=false;
+  first=first==='X'?'O':'X'; turn=first;
+  btns.forEach(b=>{b.innerHTML='';b.disabled=false;b.className='c'});
+  say('دور '+name(turn)); mark();
+}
+document.getElementById('again').onclick=newRound;
+document.getElementById('reset').onclick=()=>{
+  score={X:0,O:0}; document.getElementById('sX').textContent=0; document.getElementById('sO').textContent=0;
+  first='O'; newRound();
+};
+['nX','nO'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(!over)say('دور '+name(turn))}));
+say('دور '+name(turn)); mark();
+</script>
+</body>
+</html>

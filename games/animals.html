@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اصطياد الحيوانات - عمار وجنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e3f6cf; --surface:#ffffff; --ink:#27432a; --line:#b9dd98;
+  --hole:#8a5a3b; --hole2:#6d4429; --a:#1b8f88; --j:#e83e8c;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16301d; --surface:#21462b; --ink:#effbe4; --line:#336a40;
+    --hole:#5b3a25; --hole2:#3f2616; --a:#47d1c8; --j:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16301d; --surface:#21462b; --ink:#effbe4; --line:#336a40;
+  --hole:#5b3a25; --hole2:#3f2616; --a:#47d1c8; --j:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:460px;padding:16px 14px 26px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{background:var(--surface);border:4px solid var(--line);border-radius:22px;padding:8px 10px;text-align:center;transition:transform .2s,border-color .2s}
+.p.active{transform:scale(1.05)}
+.p[data-p="a"].active{border-color:var(--a)}
+.p[data-p="j"].active{border-color:var(--j)}
+.nm{font-weight:800;font-size:1.4rem;line-height:1.2}
+.p[data-p="a"] .nm{color:var(--a)} .p[data-p="j"] .nm{color:var(--j)}
+.sc{font-weight:800;font-size:2rem;line-height:1.1}
+#time{text-align:center;font-weight:800;font-size:2.4rem;line-height:1}
+#status{text-align:center;font-weight:700;font-size:1.25rem;min-height:2.4rem}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.h{aspect-ratio:1;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 60%,var(--hole2) 55%,var(--hole) 56%);position:relative;overflow:hidden;cursor:pointer;font:inherit}
+.h:focus-visible{outline:4px solid var(--ink)}
+.h span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2rem;transform:translateY(110%);transition:transform .15s ease-out;pointer-events:none}
+.h.up span{transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.h span{transition:none}.p{transition:none}}
+button.go{font:inherit;font-weight:800;font-size:1.3rem;padding:14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.go:focus-visible{outline:4px solid var(--a)}
+</style>
+</head>
+<body>
+<main>
+  <h1>اصطياد الحيوانات</h1>
+  <div class="players">
+    <div class="p" data-p="j" id="pj"><div class="nm">جنى</div><div class="sc" id="sj">0</div></div>
+    <div class="p" data-p="a" id="pa"><div class="nm">عمار</div><div class="sc" id="sa">0</div></div>
+  </div>
+  <div id="time">20</div>
+  <div id="status" aria-live="polite"></div>
+  <div id="grid"></div>
+  <button class="go" id="go"></button>
+</main>
+<script>
+const ANIMALS=['🐹','🐰','🐻','🐸','🐥','🐷'];
+const NAMES={a:'عمار',j:'جنى'};
+const grid=document.getElementById('grid'), status=document.getElementById('status'), go=document.getElementById('go'), timeEl=document.getElementById('time');
+const holes=[];
+for(let i=0;i<9;i++){
+  const b=document.createElement('button');
+  b.className='h'; b.setAttribute('aria-label','حفرة '+(i+1));
+  b.innerHTML='<span></span>'; b.onclick=()=>hit(i);
+  grid.appendChild(b); holes.push(b);
+}
+const order=['j','a'];
+let idx=0, scores={j:0,a:0}, time=20, running=false, cur=-1, hideT, spawnT, clock;
+function mark(){
+  const p=running||idx<2?order[Math.min(idx,1)]:null;
+  document.getElementById('pj').classList.toggle('active',p==='j');
+  document.getElementById('pa').classList.toggle('active',p==='a');
+}
+function show(p){document.getElementById('s'+p).textContent=scores[p]}
+function hide(){if(cur>=0){holes[cur].classList.remove('up');cur=-1}}
+function spawn(){
+  if(!running)return;
+  hide();
+  let h; do{h=Math.floor(Math.random()*9)}while(h===cur);
+  cur=h;
+  holes[h].firstChild.textContent=ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+  holes[h].classList.add('up');
+  hideT=setTimeout(()=>{hide();spawnT=setTimeout(spawn,300)},1300);
+}
+function hit(i){
+  if(!running||i!==cur)return;
+  const p=order[idx]; scores[p]++; show(p);
+  clearTimeout(hideT); hide();
+  spawnT=setTimeout(spawn,250);
+}
+function startTurn(){
+  const p=order[idx];
+  running=true; time=20; scores[p]=0; show(p);
+  timeEl.textContent=time; status.textContent='دور '+NAMES[p]+'! اضغط على الحيوانات';
+  go.style.display='none'; mark();
+  clock=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)endTurn()},1000);
+  spawn();
+}
+function endTurn(){
+  running=false; clearInterval(clock); clearTimeout(hideT); clearTimeout(spawnT); hide();
+  const p=order[idx];
+  go.style.display='';
+  if(idx===0){
+    idx=1;
+    status.textContent=NAMES[p]+' صادت '+scores[p]+'. هلق دور '+NAMES.a;
+    go.textContent='ابدأ دور عمار'; go.onclick=startTurn; mark();
+  } else {
+    idx=2; mark();
+    const d=scores.j-scores.a;
+    status.textContent=d===0?'تعادل! 🤝':(d>0?'فازت جنى! 🎉':'فاز عمار! 🎉');
+    go.textContent='لعبة جديدة'; go.onclick=reset;
+  }
+}
+function reset(){
+  idx=0; scores={j:0,a:0}; show('j'); show('a'); timeEl.textContent=20;
+  status.textContent='جنى تبدأ أول'; go.textContent='ابدأ دور جنى'; go.onclick=startTurn; go.style.display=''; mark();
+}
+reset();
+</script>
+</body>
+</html>

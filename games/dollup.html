@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عروسة جنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffe9f4; --surface:#ffffff; --ink:#4a1f3d; --line:#f3c6df; --accent:#e8408b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2a1230; --surface:#3d1f45; --ink:#ffe9f4; --line:#68386f; --accent:#ff82b6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2a1230; --surface:#3d1f45; --ink:#ffe9f4; --line:#68386f; --accent:#ff82b6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:440px;padding:10px 12px 22px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;text-align:center;font-size:1.6rem;font-weight:800}
+#stage{border:4px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);line-height:0}
+#doll{width:100%;height:auto;max-height:50vh;display:block}
+#doll.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.03)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.tab{flex:0 0 auto;font:inherit;font-weight:800;font-size:.95rem;padding:6px 10px;border-radius:14px;border:3px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.15;text-align:center}
+.tab .i{display:block;font-size:1.5rem}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.opts,.cols{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opt{font:inherit;font-weight:800;font-size:1rem;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.sw{width:40px;height:40px;border-radius:50%;border:4px solid var(--surface);box-shadow:0 0 0 3px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 4px var(--accent)}
+button:focus-visible{outline:4px solid var(--accent)}
+.row{display:flex;gap:8px;justify-content:center}
+.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:10px 16px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--ink);border:3px solid var(--line)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 3s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#doll.pop{animation:none}#fx span{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>عروسة جنى 👑</h1>
+  <div id="stage"><svg id="doll" viewBox="0 0 300 500" role="img" aria-label="العروسة"></svg></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><button class="btn" id="rnd">🎲 مفاجأة</button><button class="btn alt" id="rst">🔄 من جديد</button></div>
+</main>
+<div id="fx"></div>
+<script>
+const DRESS=['#ff7bb5','#ff4f4f','#ff9a3d','#ffd23d','#5ed08a','#3dc6d6','#5b8cff','#9b6bff','#ffffff','#2b2b45'];
+const HAIR=['#2a1a12','#6b3b1e','#c98b3f','#f0d67a','#d4452a','#ff7bb5','#9b6bff','#4da6ff','#e8e8ee'];
+const ACC=['#ff4f9a','#ffd54a','#ffffff','#9b6bff','#3dc6d6','#5ed08a','#ff4f4f','#2b2b45'];
+const SKIN=['#fde0c8','#f6c9a8','#e5a97d','#c68a5c','#8d5a3b'];
+const BGS=['#ffd6ea','#cfe9ff','#d4f5c9','#2b2a5e'];
+const TABS=[
+ {id:'dress',ic:'👗',n:'فستان',st:[['👸 كبير'],['👗 عادي'],['🩰 قصير'],['🎀 بأكمام'],['👖 جامبسوت']],col:DRESS},
+ {id:'hair',ic:'💇‍♀️',n:'شعر',st:[['طويل'],['مموّج'],['ضفيرتين'],['كعكة'],['قصير']],col:HAIR},
+ {id:'clip',ic:'🎀',n:'للشعر',st:[['بدون ❌'],['🎀 فيونكة'],['🌸 وردة'],['👑 تاج'],['✨ تيارا'],['🦋 فراشة']],col:ACC},
+ {id:'neck',ic:'📿',n:'قلادة',st:[['بدون ❌'],['لؤلؤ'],['💖 قلب'],['⭐ نجمة']],col:ACC},
+ {id:'wrist',ic:'💍',n:'أسوار',st:[['بدون ❌'],['خرز'],['إسورة'],['💗 قلوب']],col:ACC},
+ {id:'shoe',ic:'👠',n:'حذاء',st:[['🥿 عادي'],['👠 كعب'],['🥾 بوط'],['✨ لمّاع']],col:DRESS},
+ {id:'skin',ic:'🧒',n:'البشرة',st:[],col:SKIN},
+ {id:'bg',ic:'🖼️',n:'الخلفية',st:[['🌸 وردي'],['☁️ سماء'],['🌳 حديقة'],['🌙 ليل']],col:[]}
+];
+const DEF={dress:{st:0,col:'#ff7bb5'},hair:{st:0,col:'#6b3b1e'},clip:{st:1,col:'#ff4f9a'},neck:{st:1,col:'#ffffff'},wrist:{st:2,col:'#ffd54a'},shoe:{st:1,col:'#ff4f9a'},skin:{st:0,col:'#f6c9a8'},bg:{st:0,col:''}};
+let S=JSON.parse(JSON.stringify(DEF)), tab='dress';
+const $=id=>document.getElementById(id), rnd=a=>a[Math.floor(Math.random()*a.length)];
+function sh(h,p){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(x+(p>0?(255-x)*p:x*p))));return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let ac;function tone(f,d,w){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),k=ac.createGain(),s=ac.currentTime+(w||0);o.type='triangle';o.frequency.value=f;k.gain.setValueAtTime(0,s);k.gain.linearRampToValueAtTime(.12,s+.02);k.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(k);k.connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const ping=()=>{tone(880+Math.random()*300,.12);tone(1320,.1,.08)};
+function confetti(){const fx=$('fx');fx.innerHTML='';['💖','✨','🎀','👑','🌸','⭐'].forEach(e=>{for(let k=0;k<4;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1+'s';fx.appendChild(s)}});setTimeout(()=>fx.innerHTML='',4500)}
+
+function bgSvg(){
+  const i=S.bg.st,c=BGS[i];let d=`<rect width="300" height="500" fill="${c}"/>`;
+  if(i===0)d+=['💗',[30,60],'💖',[250,90],'💗',[40,300],'💖',[260,330],'✨',[60,180],'✨',[240,200]].reduce((a,x,k,arr)=>k%2?a:a+`<text x="${arr[k+1][0]}" y="${arr[k+1][1]}" font-size="26">${x}</text>`,'');
+  if(i===1)d+=`<text x="20" y="70" font-size="48">☁️</text><text x="210" y="110" font-size="40">☁️</text><text x="230" y="40" font-size="36">☀️</text><rect y="440" width="300" height="60" fill="#9be070"/>`;
+  if(i===2)d+=`<rect y="400" width="300" height="100" fill="#8fd869"/><text x="20" y="470" font-size="30">🌷</text><text x="240" y="480" font-size="30">🌻</text><text x="20" y="90" font-size="34">🦋</text><text x="240" y="130" font-size="30">🌳</text>`;
+  if(i===3)d+=`<text x="30" y="60" font-size="30">🌙</text><text x="230" y="80" font-size="22">⭐</text><text x="60" y="200" font-size="18">✨</text><text x="240" y="260" font-size="18">⭐</text><text x="30" y="350" font-size="18">✨</text><rect y="470" width="300" height="30" fill="#1b1a40"/>`;
+  return d;
+}
+function hairBack(){
+  const c=S.hair.col,d=sh(c,-.2);
+  switch(S.hair.st){
+    case 0:return `<path d="M104 98 Q98 250 118 305 L182 305 Q202 250 196 98 Z" fill="${c}"/>`;
+    case 1:return `<path d="M104 98 Q94 200 106 270 Q118 296 128 274 Q140 296 150 276 Q162 296 172 274 Q182 296 194 270 Q206 200 196 98 Z" fill="${c}"/>`;
+    case 2:return `<ellipse cx="94" cy="158" rx="19" ry="48" fill="${c}"/><ellipse cx="206" cy="158" rx="19" ry="48" fill="${c}"/><circle cx="106" cy="112" r="8" fill="${S.clip.col}"/><circle cx="194" cy="112" r="8" fill="${S.clip.col}"/>`;
+    case 3:return `<circle cx="150" cy="36" r="24" fill="${c}"/><path d="M134 36 Q150 24 166 36" stroke="${d}" stroke-width="3" fill="none"/>`;
+    case 4:return `<path d="M104 98 Q98 172 112 186 L188 186 Q202 172 196 98 Z" fill="${c}"/>`;
+  }
+}
+function hairFront(){const c=S.hair.col,d=sh(c,-.2);
+  return `<path d="M107 100 Q102 44 150 44 Q198 44 193 100 Q180 70 150 72 Q120 70 107 100 Z" fill="${c}"/><path d="M126 66 Q140 56 156 70" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+function dressSvg(){
+  const c=S.dress.col,d=sh(c,-.25),l=sh(c,.35),st=S.dress.st;let o='';
+  const bod=`<path d="M124 152 Q150 164 176 152 L172 236 L128 236 Z" fill="${c}"/>`;
+  const sp=(pts)=>pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]||3}" fill="#fff" opacity=".65"/>`).join('');
+  if(st===0||st===3){
+    o+=`<path d="M128 232 L172 232 L252 456 Q150 482 48 456 Z" fill="${c}"/><path d="M90 400 Q150 420 210 400" stroke="${d}" stroke-width="3" fill="none" opacity=".5"/>`;
+    o+=sp([[110,350],[190,360],[150,390],[88,430],[210,430],[150,440],[128,300],[176,310]]);
+  }
+  if(st===1){o+=`<path d="M128 232 L172 232 L216 386 Q150 402 84 386 Z" fill="${c}"/>`+sp([[120,300],[180,310],[150,350],[110,370],[190,368]]);}
+  if(st===2){o+=`<path d="M126 232 L174 232 L218 312 Q150 330 82 312 Z" fill="${c}"/>`;
+    for(let i=0;i<7;i++)o+=`<circle cx="${92+i*19.5}" cy="314" r="11" fill="${i%2?l:c}"/>`;
+    o+=sp([[125,270],[175,275],[150,295]]);}
+  if(st===4){
+    o+=`<path d="M124 152 Q150 164 176 152 L175 266 L125 266 Z" fill="${c}"/><path d="M127 262 L149 262 L146 448 L122 448 Z" fill="${c}"/><path d="M151 262 L173 262 L178 448 L154 448 Z" fill="${c}"/>`;
+    o+=`<circle cx="150" cy="190" r="4" fill="${l}"/><circle cx="150" cy="215" r="4" fill="${l}"/>`;
+  } else o=bod+o;
+  if(st!==4)o+=`<rect x="126" y="228" width="48" height="10" rx="4" fill="${d}"/><circle cx="150" cy="233" r="6" fill="${l}"/>`;
+  else o+=`<rect x="124" y="258" width="52" height="10" rx="4" fill="${d}"/>`;
+  if(st===3)o+=`<circle cx="116" cy="160" r="17" fill="${c}"/><circle cx="184" cy="160" r="17" fill="${c}"/><circle cx="116" cy="160" r="9" fill="${l}" opacity=".5"/><circle cx="184" cy="160" r="9" fill="${l}" opacity=".5"/>`;
+  return o;
+}
+function shoes(){
+  const c=S.shoe.col,d=sh(c,-.3),st=S.shoe.st;let o='';
+  [136,164].forEach(x=>{
+    if(st===0)o+=`<ellipse cx="${x}" cy="478" rx="16" ry="8" fill="${c}"/><circle cx="${x}" cy="474" r="4" fill="${sh(c,.5)}"/>`;
+    if(st===1)o+=`<ellipse cx="${x}" cy="476" rx="14" ry="7" fill="${c}"/><rect x="${x+(x<150?-12:8)}" y="476" width="5" height="14" rx="2" fill="${d}"/>`;
+    if(st===2)o+=`<path d="M${x-12} 432 L${x+12} 432 L${x+12} 470 Q${x+22} 474 ${x+16} 486 L${x-16} 486 Q${x-18} 474 ${x-12} 470 Z" fill="${c}"/><rect x="${x-12}" y="432" width="24" height="7" fill="${d}"/>`;
+    if(st===3)o+=`<ellipse cx="${x}" cy="478" rx="16" ry="8" fill="${c}"/>`+[[-8,0],[0,-3],[8,1],[-3,3]].map(p=>`<circle cx="${x+p[0]}" cy="${478+p[1]}" r="2.2" fill="#fff"/>`).join('');
+  });
+  return o;
+}
+function neck(){
+  const c=S.neck.col,st=S.neck.st;if(!st)return '';
+  const P0=[125,143],P1=[150,188],P2=[175,143];const pt=t=>[(1-t)**2*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0],(1-t)**2*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1]];
+  let o='';
+  if(st===1)for(let i=0;i<=10;i++){const p=pt(i/10);o+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="${c}" stroke="${sh(c,-.25)}" stroke-width="1"/>`}
+  else{o+=`<path d="M${P0} Q${P1} ${P2}" stroke="${sh(c,-.15)}" stroke-width="2.5" fill="none"/>`;
+    const p=pt(.5);
+    if(st===2)o+=`<path d="M${p[0]} ${p[1]+14} C${p[0]-16} ${p[1]-2} ${p[0]-6} ${p[1]-8} ${p[0]} ${p[1]} C${p[0]+6} ${p[1]-8} ${p[0]+16} ${p[1]-2} ${p[0]} ${p[1]+14} Z" fill="${c}" stroke="${sh(c,-.3)}" stroke-width="1.5"/>`;
+    if(st===3)o+=`<polygon points="${p[0]},${p[1]-2} ${p[0]+4},${p[1]+7} ${p[0]+13},${p[1]+8} ${p[0]+6},${p[1]+14} ${p[0]+8},${p[1]+23} ${p[0]},${p[1]+17} ${p[0]-8},${p[1]+23} ${p[0]-6},${p[1]+14} ${p[0]-13},${p[1]+8} ${p[0]-4},${p[1]+7}" fill="${c}" stroke="${sh(c,-.3)}" stroke-width="1.5"/>`;
+  }
+  return o;
+}
+function wrists(){
+  const c=S.wrist.col,st=S.wrist.st;if(!st)return '';let o='';
+  [[92,296,-12],[208,296,12]].forEach(([x,y])=>{
+    if(st===1)for(let i=-1;i<=1;i++)o+=`<circle cx="${x+i*7}" cy="${y-i*1.5}" r="4.2" fill="${i%2?sh(c,.3):c}" stroke="${sh(c,-.3)}" stroke-width="1"/>`;
+    if(st===2)o+=`<rect x="${x-9}" y="${y-5}" width="18" height="9" rx="4" fill="${c}" stroke="${sh(c,-.3)}" stroke-width="1.5"/><rect x="${x-9}" y="${y-1}" width="18" height="2" fill="#fff" opacity=".5"/>`;
+    if(st===3){o+=`<path d="M${x-10} ${y} L${x+10} ${y}" stroke="${sh(c,-.2)}" stroke-width="2"/>`;[-1,1].forEach(i=>o+=`<path d="M${x+i*7} ${y+8} C${x+i*7-7} ${y} ${x+i*7-3} ${y-4} ${x+i*7} ${y-1} C${x+i*7+3} ${y-4} ${x+i*7+7} ${y} ${x+i*7} ${y+8} Z" fill="${c}"/>`)}
+  });
+  return o;
+}
+function clips(){
+  const c=S.clip.col,d=sh(c,-.3),l=sh(c,.5),st=S.clip.st;if(!st)return '';
+  const x=118,y=64;
+  if(st===1)return `<path d="M${x} ${y} L${x-22} ${y-14} L${x-22} ${y+14} Z" fill="${c}"/><path d="M${x} ${y} L${x+22} ${y-14} L${x+22} ${y+14} Z" fill="${c}"/><circle cx="${x}" cy="${y}" r="6" fill="${d}"/>`;
+  if(st===2){let o='';for(let i=0;i<6;i++){const a=i*Math.PI/3;o+=`<circle cx="${x+Math.cos(a)*10}" cy="${y+Math.sin(a)*10}" r="8" fill="${c}"/>`}return o+`<circle cx="${x}" cy="${y}" r="6" fill="#ffd54a"/>`}
+  if(st===3)return `<path d="M120 54 L124 24 L138 42 L150 18 L162 42 L176 24 L180 54 Z" fill="#ffc933" stroke="#d9971a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="124" cy="24" r="4" fill="${c}"/><circle cx="150" cy="18" r="4.5" fill="${c}"/><circle cx="176" cy="24" r="4" fill="${c}"/><rect x="120" y="50" width="60" height="6" rx="3" fill="#ffb300"/>`;
+  if(st===4)return `<path d="M112 70 Q150 34 188 70" stroke="${sh(c,-.1)}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M150 42 L156 54 L150 64 L144 54 Z" fill="${c}" stroke="#fff" stroke-width="1.5"/><circle cx="128" cy="50" r="4" fill="${l}"/><circle cx="172" cy="50" r="4" fill="${l}"/>`;
+  if(st===5)return `<ellipse cx="${x-9}" cy="${y-6}" rx="11" ry="8" transform="rotate(-25 ${x-9} ${y-6})" fill="${c}"/><ellipse cx="${x+9}" cy="${y-6}" rx="11" ry="8" transform="rotate(25 ${x+9} ${y-6})" fill="${c}"/><ellipse cx="${x-7}" cy="${y+7}" rx="8" ry="6" transform="rotate(25 ${x-7} ${y+7})" fill="${d}"/><ellipse cx="${x+7}" cy="${y+7}" rx="8" ry="6" transform="rotate(-25 ${x+7} ${y+7})" fill="${d}"/><rect x="${x-2}" y="${y-8}" width="4" height="18" rx="2" fill="#2b2b45"/>`;
+  return '';
+}
+function draw(){
+  const k=S.skin.col,k2=sh(k,-.12),dc=S.dress;
+  const legs=`<path d="M138 300 L138 474" stroke="${k}" stroke-width="13" stroke-linecap="round"/><path d="M162 300 L162 474" stroke="${k}" stroke-width="13" stroke-linecap="round"/>`;
+  const arms=`<path d="M118 160 Q96 220 92 292" stroke="${k}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M182 160 Q204 220 208 292" stroke="${k}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="91" cy="302" r="8" fill="${k}"/><circle cx="209" cy="302" r="8" fill="${k}"/>`;
+  const face=`<ellipse cx="135" cy="100" rx="7.5" ry="9" fill="#fff"/><ellipse cx="165" cy="100" rx="7.5" ry="9" fill="#fff"/><circle cx="135" cy="101" r="5.6" fill="#6b4a9e"/><circle cx="165" cy="101" r="5.6" fill="#6b4a9e"/><circle cx="135" cy="101" r="3" fill="#1d1230"/><circle cx="165" cy="101" r="3" fill="#1d1230"/><circle cx="137" cy="98" r="1.8" fill="#fff"/><circle cx="167" cy="98" r="1.8" fill="#fff"/><path d="M126 94 Q135 87 144 93 M156 93 Q165 87 174 94" stroke="#1d1230" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="122" cy="116" r="7" fill="#ff8aa8" opacity=".45"/><circle cx="178" cy="116" r="7" fill="#ff8aa8" opacity=".45"/><path d="M149 108 Q150 112 152 109" stroke="${k2}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M138 120 Q150 132 162 120 Q150 125 138 120 Z" fill="#e0526e" stroke="#c2415c" stroke-width="1.5" stroke-linejoin="round"/>`;
+  $('doll').innerHTML=bgSvg()
+   +`<ellipse cx="150" cy="488" rx="80" ry="8" fill="#000" opacity=".12"/>`
+   +hairBack()+legs+arms
+   +`<rect x="140" y="130" width="20" height="30" fill="${k}"/><path d="M124 152 Q150 166 176 152 L176 158 Q150 172 124 158 Z" fill="${k}"/>`
+   +shoes()+dressSvg()+wrists()+neck()
+   +`<ellipse cx="150" cy="98" rx="41" ry="45" fill="${k}"/><ellipse cx="109" cy="102" rx="5" ry="8" fill="${k}"/><ellipse cx="191" cy="102" rx="5" ry="8" fill="${k}"/>`
+   +face+hairFront()+clips();
+}
+function tabsUI(){
+  const e=$('tabs');e.innerHTML='';
+  TABS.forEach(t=>{const b=document.createElement('button');b.className='tab'+(tab===t.id?' on':'');b.innerHTML='<span class="i">'+t.ic+'</span>'+t.n;b.onclick=()=>{tab=t.id;tabsUI();panel()};e.appendChild(b)});
+}
+function pop(){const d=$('doll');d.classList.remove('pop');void d.getBoundingClientRect();d.classList.add('pop')}
+function panel(){
+  const t=TABS.find(x=>x.id===tab),p=$('panel');p.innerHTML='';
+  if(t.st.length){const o=document.createElement('div');o.className='opts';
+    t.st.forEach(([n],i)=>{const b=document.createElement('button');b.className='opt'+(S[tab].st===i?' on':'');b.textContent=n;b.onclick=()=>{S[tab].st=i;draw();pop();ping();panel()};o.appendChild(b)});p.appendChild(o)}
+  const noCol=(tab==='clip'&&S.clip.st===0)||(tab==='neck'&&S.neck.st===0)||(tab==='wrist'&&S.wrist.st===0);
+  if(t.col.length&&!noCol){const c=document.createElement('div');c.className='cols';
+    t.col.forEach(h=>{const b=document.createElement('button');b.className='sw'+(S[tab].col===h?' on':'');b.style.background=h;b.setAttribute('aria-label','لون');b.onclick=()=>{S[tab].col=h;draw();pop();ping();panel()};c.appendChild(b)});p.appendChild(c)}
+}
+$('rnd').onclick=()=>{
+  TABS.forEach(t=>{const s=S[t.id];if(t.st.length)s.st=Math.floor(Math.random()*t.st.length);if(t.col.length)s.col=rnd(t.col)});
+  draw();pop();panel();confetti();[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.1));
+};
+$('rst').onclick=()=>{S=JSON.parse(JSON.stringify(DEF));draw();pop();panel();ping()};
+tabsUI();panel();draw();
+</script>
+</body>
+</html>
