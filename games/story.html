@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>قصة</title>
+<script src="voice.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff3d6}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#4a2c6b;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px);gap:8px}
+header{display:flex;align-items:center;justify-content:center;height:56px;flex:none;padding-left:150px}
+header h1{margin:0;font-size:26px}
+#main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media (orientation:portrait){#main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}}
+#sceneWrap{min-height:0;display:flex;align-items:center;justify-content:center}
+#scene{position:relative;container-type:size;aspect-ratio:4/3;height:100%;max-width:100%;max-height:100%;border-radius:28px;overflow:hidden;box-shadow:0 5px 0 rgba(90,50,140,.3)}
+#scene .it{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.bob{animation:bob 2.2s ease-in-out infinite alternate}.sway{animation:sway 2s ease-in-out infinite alternate}.spin{animation:spin 14s linear infinite}.pop{animation:pop .9s ease-in-out infinite alternate}.fly{animation:fly 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(-50%,-58%)}}@keyframes sway{to{transform:translate(-50%,-50%) rotate(10deg)}}@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes pop{to{transform:translate(-50%,-50%) scale(1.25)}}@keyframes fly{to{transform:translate(-20%,-70%) rotate(30deg)}}
+#side{min-height:0;display:flex;flex-direction:column;gap:10px;justify-content:center}
+#txt{background:#fff;border-radius:26px;padding:18px 20px;font-size:clamp(24px,3.4vw,40px);line-height:1.7;font-weight:700;box-shadow:0 4px 0 rgba(90,50,140,.25);text-align:center;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden}
+#opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.opt{width:min(28vw,150px);height:min(24vw,120px);min-height:90px;border-radius:22px;border:4px solid #fff;background:#fff;box-shadow:0 4px 0 rgba(90,50,140,.3);font-size:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;color:#4a2c6b;font-weight:800}
+.opt small{font-size:15px;line-height:1.2;padding:0 4px;text-align:center}
+.opt.right{background:#c9f2d5;border-color:#43a047}.opt.wrong{background:#ffe0e0;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#nav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none}
+#nav button{height:64px;min-width:84px;padding:0 20px;border-radius:32px;border:0;background:#7c4dff;color:#fff;font:800 28px system-ui;box-shadow:0 4px 0 #4b2bb5}
+#nav button:active{transform:translateY(3px);box-shadow:none}
+#nav button.snd{background:#ff8fc7;box-shadow:0 4px 0 #c2569a}
+#nav button.snd.talk{animation:pop .5s ease-in-out infinite alternate}
+#nav button:disabled{opacity:.35}
+#dots{display:flex;gap:6px;align-items:center}
+#dots i{width:12px;height:12px;border-radius:50%;background:#d8c8ee}#dots i.on{background:#7c4dff;transform:scale(1.3)}
+#parent{position:fixed;bottom:8px;right:8px;z-index:9999;height:40px;padding:0 12px;border-radius:20px;border:0;background:#fff;color:#4a2c6b;font:700 14px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:.8}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 2.4s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<!--jana-common-->
+<style id="jana-common">
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;overscroll-behavior:none}
+button,a,.card,.cell,[role=button]{touch-action:manipulation}
+#janaBack{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:99999;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:26px;background:#7c4dff;color:#fff;font:800 20px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5,0 6px 14px rgba(0,0,0,.25);-webkit-user-select:none;user-select:none}
+#janaBack:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2bb5}
+</style>
+<script>
+(function(){
+ ['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+ document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
+ var last=0;document.addEventListener('touchend',function(ev){var n=Date.now();if(n-last<350&&!/INPUT|TEXTAREA/.test((ev.target||{}).tagName||''))ev.preventDefault();last=n},{passive:false});
+ document.addEventListener('contextmenu',function(e){e.preventDefault()});
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../stories.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+})();
+</script>
+</head>
+<body>
+<header><h1 id="ttl"></h1></header>
+<div id="main"><div id="sceneWrap"><div id="scene"></div></div><div id="side"><div id="txt"></div><div id="opts"></div></div></div>
+<div id="nav"><button id="next" aria-label="التالي">◀</button><button class="snd" id="snd" aria-label="اسمعي">🔊</button><div id="dots"></div><button id="prev" aria-label="السابق">▶</button></div>
+<button id="parent">🎙️ وضع الأهل</button>
+<div id="fx"></div>
+<script>
+const $=id=>document.getElementById(id);
+const BG={
+ meadow:'linear-gradient(#bfe8ff 0%,#e6f7ff 55%,#9be28b 55%,#6fcf6a 100%)',
+ hill:'linear-gradient(#bfe8ff 0%,#eaf8ff 60%,#8fd18a 60%,#5fbf6a 100%)',
+ garden:'linear-gradient(#ffe3f1 0%,#fff2f8 55%,#a8e6a1 55%,#7ccf7c 100%)',
+ home:'linear-gradient(#fff2d6 0%,#fff8e8 60%,#f1d6a8 60%,#e0bd86 100%)',
+ night:'linear-gradient(#2b2a6b,#5a3a9a)'
+};
+const STORIES=[
+{id:'honest',title:'أرنوب والزهرة المكسورة',lesson:'الصدق حلو، والصادق بيحبه الكل',pages:[
+ {t:'في الغابة كان في أرنب صغير اسمه أرنوب. كان يحب يلعب بالكرة كل يوم.',bg:'meadow',it:[['🌳',14,42,26],['🌳',88,46,24],['🐰',48,64,34,'bob'],['⚽',72,80,11,'bob'],['☀️',86,12,15,'spin']]},
+ {t:'في يوم من الأيام، ركل أرنوب الكرة بقوة، فطارت وطارت وطارت!',bg:'meadow',it:[['🐰',22,68,28],['⚽',60,30,13,'fly'],['💨',42,52,10],['🌳',88,44,26]]},
+ {t:'وانكسرت الزهرة الحمرا اللي بتحبها السلحفاة أم سلمى. يا إلهي!',bg:'garden',it:[['🌺',52,70,22],['💥',52,56,16,'pop'],['⚽',72,80,11],['🐢',20,70,26]]},
+ {t:'خاف أرنوب كتير. فكّر: يمكن أقول إن الهوا هو اللي كسرها!',bg:'meadow',it:[['🐰',30,68,30],['😨',30,36,10],['💭',64,32,22],['🌬️',66,30,12,'sway']]},
+ {t:'بس قلبه صار يدق دق دق، لأنه ما بدو يكذب.',bg:'meadow',it:[['🐰',50,64,36,'bob'],['💓',50,26,15,'pop']]},
+ {t:'فراح لأم سلمى وقال لها: أنا آسف! أنا كسرت زهرتك بالغلط.',bg:'garden',it:[['🐰',26,68,26],['🐢',72,70,26],['💬',50,34,14,'bob'],['🌸',50,82,9]]},
+ {t:'ابتسمت أم سلمى وقالت: شكراً لأنك قلت الصدق! وزرعوا مع بعض زهرة جديدة.',bg:'garden',it:[['🐢',28,68,24],['🐰',72,68,24],['🌱',50,78,12,'bob'],['🌺',50,60,13,'sway'],['😊',50,24,13]]}
+ ],q:{t:'شو عمل أرنوب لما كسر الزهرة؟',o:[['🗣️','قال الصدق',1],['🤥','كذب',0],['🏃','هرب',0]]}},
+{id:'turtle',title:'السلحفاة اللي ما استسلمت',lesson:'لا تتوقفي، جرّبي مرة ثانية وبتوصلي',pages:[
+ {t:'عاشت سلحفاة صغيرة اسمها سلمى. كانت تحلم تطلع على التلة العالية وتشوف الغابة كلها من فوق.',bg:'hill',it:[['⛰️',70,50,40],['🐢',24,72,30,'bob'],['☁️',30,14,14,'sway'],['☀️',88,12,13,'spin']]},
+ {t:'قال لها الأرنب: التلة عالية وإنتِ بطيئة! ما رح توصلي أبداً.',bg:'hill',it:[['🐰',72,68,28],['🐢',26,72,26],['💬',60,36,14,'bob'],['⛰️',50,34,18]]},
+ {t:'حزنت سلمى شوي، بس قالت: رح أجرّب!',bg:'hill',it:[['🐢',40,70,32,'bob'],['💪',66,52,14,'pop'],['⛰️',80,40,30]]},
+ {t:'طلعت خطوة... خطوتين... وتعبت كتير. وقعت وتدحرجت لتحت!',bg:'hill',it:[['⛰️',70,48,36],['🐢',46,62,22,'spin'],['💫',30,50,12,'pop']]},
+ {t:'قامت سلمى وقالت: مرة ثانية! وصارت تطلع خطوة خطوة، وتستريح، وتكمّل.',bg:'hill',it:[['⛰️',66,50,40],['🐢',44,66,26,'bob'],['🌤️',24,18,14,'sway']]},
+ {t:'وبعد وقت طويل... وصلت! شافت الأشجار والنهر والورود، وقوس قزح كبير.',bg:'hill',it:[['⛰️',50,60,44],['🐢',50,30,22,'bob'],['🌈',50,22,40],['🌳',16,74,20],['🌳',86,74,20]]},
+ {t:'الكل صفّق لها! تعلّمت سلمى: إذا تعبتِ لا تتوقفي، جرّبي مرة ثانية وبتوصلي.',bg:'hill',it:[['🐢',50,66,28,'bob'],['🐰',22,72,20],['🐦',80,64,16,'sway'],['👏',50,30,16,'pop'],['⭐',22,22,10,'pop'],['⭐',80,24,10,'pop']]}
+ ],q:{t:'شو عملت سلمى لما وقعت؟',o:[['🔁','جرّبت مرة ثانية',1],['😢','بكت وراحت',0],['🛑','توقفت',0]]}},
+{id:'cat',title:'جنى والقطة الصغيرة',lesson:'نحب الحيوانات، ونطلب مساعدة الكبار',pages:[
+ {t:'كانت جنى تلعب مع إخوتها بالحديقة، والجو حلو والشمس طالعة.',bg:'garden',it:[['👧',34,66,30,'bob'],['👦',64,70,24],['🌷',16,78,10,'sway'],['🌷',86,80,10,'sway'],['☀️',86,12,14,'spin']]},
+ {t:'فجأة سمعت صوت ضعيف: ميياو... ميياو...',bg:'garden',it:[['👧',28,66,28],['👂',36,38,10,'pop'],['🌿',72,66,24],['🎵',60,40,10,'bob']]},
+ {t:'لقيت قطة صغيرة وحدها، وكانت جوعانة وخايفة.',bg:'garden',it:[['🌿',34,72,22],['🐱',56,66,24,'bob'],['😿',56,36,12],['👧',84,70,22]]},
+ {t:'جنى ما خوفتها. راحت تنادي: ماما غيداء، تعالي ساعديني!',bg:'home',it:[['👧',28,68,28],['👩',74,66,30],['💬',50,34,14,'bob'],['🏠',50,26,12]]},
+ {t:'أعطوها حليب دافي وغطّوها بقماشة ناعمة.',bg:'home',it:[['🐱',50,66,26,'bob'],['🥛',26,76,16],['🧣',74,74,16],['👧',16,64,18],['👩',86,62,22]]},
+ {t:'صارت القطة تلعب وتخرخر، وشكرت جنى بنظرة حلوة.',bg:'home',it:[['🐱',50,64,30,'bob'],['😻',50,28,14,'pop'],['👧',20,68,24],['💖',76,40,12,'pop']]},
+ {t:'ورجعوا القطة لبيتها. تعلّمت جنى: نحب الحيوانات، ونساعد اللي محتاج، ونطلب مساعدة الكبار.',bg:'garden',it:[['🏡',72,56,34],['🐱',32,70,20,'bob'],['👧',50,72,22],['👩',18,66,22],['💗',50,28,13,'pop']]}
+ ],q:{t:'لما شافت جنى القطة الضعيفة، شو عملت؟',o:[['👩','نادت ماما تساعدها',1],['🏃','تركتها وراحت',0],['😠','خوّفتها',0]]}}
+];
+const sid=new URLSearchParams(location.search).get('s')||'0';
+const ST=STORIES[+sid]||STORIES[0];
+document.title=ST.title;$('ttl').textContent='📖 '+ST.title;
+const N=ST.pages.length+1;let pg=0,answered=false;
+const key=n=>'s:'+ST.id+':'+(n>=ST.pages.length?'q':n);
+function tone(f,d=.09,t0=0){try{window.AC=window.AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function confetti(){const fx=$('fx');['✨','⭐','💖','🌸','🎉'].forEach(em=>{for(let i=0;i<5;i++){const s=document.createElement('span');s.textContent=em;s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*.5+'s';fx.appendChild(s);setTimeout(()=>s.remove(),3200)}})}
+function play(){const k=key(pg);$('snd').classList.remove('talk');JV.stop();if(JV.has(k)){$('snd').classList.add('talk');JV.play(k,()=>$('snd').classList.remove('talk'))}}
+function show(){
+ const isQ=pg>=ST.pages.length;const p=isQ?{t:ST.q.t,bg:ST.pages[ST.pages.length-1].bg,it:[['❓',50,28,22,'bob'],['🤔',50,64,34,'bob']]}:ST.pages[pg];
+ answered=false;
+ const sc=$('scene');sc.style.background=BG[p.bg]||BG.meadow;
+ sc.innerHTML=p.it.map(([e,x,y,s,a])=>`<span class="it ${a||''}" style="left:${x}%;top:${y}%;font-size:${s}cqw">${e}</span>`).join('');
+ $('txt').textContent=p.t;
+ $('opts').innerHTML=isQ?ST.q.o.map(([e,l,ok],i)=>`<button class="opt" data-ok="${ok}"><span>${e}</span><small>${l}</small></button>`).join(''):'';
+ $('dots').innerHTML=Array.from({length:N},(_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('');
+ $('next').disabled=pg>=N-1;$('prev').disabled=pg<=0;
+ setTimeout(play,350);
+}
+$('next').onclick=()=>{if(pg<N-1){pg++;show();tone(600,.07)}};
+$('prev').onclick=()=>{if(pg>0){pg--;show();tone(500,.07)}};
+$('snd').onclick=()=>{play()};
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||answered)return;
+ if(b.dataset.ok==='1'){answered=true;b.classList.add('right');tone(660,.1);tone(880,.12,.08);tone(1100,.15,.18);confetti();$('txt').textContent='🌟 برافو! '+ST.lesson}
+ else{b.classList.add('wrong');tone(300,.15)}});
+$('parent').onclick=()=>{const items=ST.pages.map((p,i)=>({key:key(i),label:'صفحة '+(i+1),emoji:'📖',text:p.t}));items.push({key:key(ST.pages.length),label:'السؤال',emoji:'❓',text:ST.q.t});JV.panel(items,'سجّلي القصة بصوتك')};
+JV.ready.then(show);show();
+</script>
+</body>
+</html>
