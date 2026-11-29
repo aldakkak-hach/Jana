@@ -34,6 +34,7 @@ header h1{margin:0;font-size:26px}
 #dots{display:flex;gap:6px;align-items:center}
 #dots i{width:12px;height:12px;border-radius:50%;background:#d8c8ee}#dots i.on{background:#7c4dff;transform:scale(1.3)}
 #parent{position:fixed;bottom:8px;right:8px;z-index:9999;height:40px;padding:0 12px;border-radius:20px;border:0;background:#fff;color:#4a2c6b;font:700 14px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:.8}
+#go{position:fixed;inset:0;z-index:9000;background:rgba(255,243,214,.96);display:flex;align-items:center;justify-content:center}#goBtn{border:0;border-radius:36px;background:#7c4dff;color:#fff;padding:24px 56px;box-shadow:0 8px 0 #4b2bb5;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit}#goBtn span{font-size:90px;line-height:1}#goBtn b{font-size:64px;line-height:1}#goBtn:active{transform:translateY(6px);box-shadow:0 2px 0 #4b2bb5}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 #fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 2.4s linear forwards}
 @keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
@@ -60,6 +61,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
 <header><h1 id="ttl"></h1></header>
 <div id="main"><div id="sceneWrap"><div id="scene"></div></div><div id="side"><div id="txt"></div><div id="opts"></div></div></div>
 <div id="nav"><button id="next" aria-label="التالي">◀</button><button class="snd" id="snd" aria-label="اسمعي">🔊</button><div id="dots"></div><button id="prev" aria-label="السابق">▶</button></div>
+<div id="go"><button id="goBtn" aria-label="ابدأ القصة"><span id="goE"></span><b>▶</b></button></div>
 <button id="parent">🎙️ وضع الأهل</button>
 <div id="fx"></div>
 <script>
@@ -107,7 +109,14 @@ const N=ST.pages.length+1;let pg=0,answered=false;
 const key=n=>'s:'+ST.id+':'+(n>=ST.pages.length?'q':n);
 function tone(f,d=.09,t0=0){try{window.AC=window.AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function confetti(){const fx=$('fx');['✨','⭐','💖','🌸','🎉'].forEach(em=>{for(let i=0;i<5;i++){const s=document.createElement('span');s.textContent=em;s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*.5+'s';fx.appendChild(s);setTimeout(()=>s.remove(),3200)}})}
-function play(){const k=key(pg);$('snd').classList.remove('talk');JV.stop();if(JV.has(k)){$('snd').classList.add('talk');JV.play(k,()=>$('snd').classList.remove('talk'))}}
+function arVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/laila|zeina|salma|hoda|noura|female/i.test(x.name))||v[0]||null}catch(e){return null}}
+function play(){const k=key(pg);const sn=$('snd');sn.classList.remove('talk');JV.stop();try{speechSynthesis.cancel()}catch(e){}
+ if(!started)return;
+ if(JV.has(k)){sn.classList.add('talk');JV.play(k,()=>sn.classList.remove('talk'));return}
+ /* بدون تسجيل: صوت آلي احتياطي (يختفي تلقائياً لما تتسجل الصفحة بصوت بشري) */
+ try{const t=pg>=ST.pages.length?ST.q.t:ST.pages[pg].t;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';const v=arVoice();if(v)u.voice=v;u.rate=.8;u.pitch=1.35;u.onend=u.onerror=()=>sn.classList.remove('talk');sn.classList.add('talk');speechSynthesis.speak(u)}catch(e){sn.classList.remove('talk')}}
+let started=false;
+function start(){started=true;$('go').remove();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}play()}
 function show(){
  const isQ=pg>=ST.pages.length;const p=isQ?{t:ST.q.t,bg:ST.pages[ST.pages.length-1].bg,it:[['❓',50,28,22,'bob'],['🤔',50,64,34,'bob']]}:ST.pages[pg];
  answered=false;
@@ -126,6 +135,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||a
  if(b.dataset.ok==='1'){answered=true;b.classList.add('right');tone(660,.1);tone(880,.12,.08);tone(1100,.15,.18);confetti();$('txt').textContent='🌟 برافو! '+ST.lesson}
  else{b.classList.add('wrong');tone(300,.15)}});
 $('parent').onclick=()=>{const items=ST.pages.map((p,i)=>({key:key(i),label:'صفحة '+(i+1),emoji:'📖',text:p.t}));items.push({key:key(ST.pages.length),label:'السؤال',emoji:'❓',text:ST.q.t});JV.panel(items,'سجّلي القصة بصوتك')};
+$('goE').textContent=ST.pages[0].it.filter(x=>/[🐰🐢👧]/u.test(x[0]))[0]?ST.pages[0].it.filter(x=>/[🐰🐢👧]/u.test(x[0]))[0][0]:'📖';$('goBtn').onclick=start;try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 JV.ready.then(show);show();
 </script>
 </body>
