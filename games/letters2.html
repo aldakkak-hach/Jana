@@ -60,7 +60,9 @@ h1{margin:0;text-align:center;font-size:1.9rem;font-weight:800}
 button.again{font:inherit;font-weight:800;font-size:1.25rem;padding:13px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:none}
 button.again:focus-visible{outline:4px solid var(--a)}
 @media (prefers-reduced-motion:reduce){.p{transition:none}.opt.wrong{animation:none}}
+#say.talk{animation:tk .5s ease-in-out infinite alternate}@keyframes tk{to{transform:scale(1.2)}}
 </style>
+<script src="voice.js"></script>
 <!--jana-common-->
 <style id="jana-common">
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -112,6 +114,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
   <div id="stage"><button id="say" aria-label="اسمع الكلمة">🔊</button><div id="emo"></div><div id="big"></div><div id="cap"></div></div>
   <div class="opts" id="opts"></div>
   <button class="again" id="again">لعبة جديدة</button>
+  <button id="parent" style="position:fixed;bottom:10px;right:10px;z-index:9999;height:44px;padding:0 14px;border-radius:22px;border:0;background:#fff;color:#4a2c6b;font:700 15px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:.85">🎙️ وضع الأهل</button>
 </main>
 <script>
 const LETTERS=['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
@@ -126,7 +129,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let q, start1='j', score, locked, cur, recent=[];
 const who=()=>(q%2===0)?start1:(start1==='j'?'a':'j');
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{speechSynthesis.cancel()}catch(e){}JV.play('w:'+t,()=>say.classList.remove('talk'));if(JV.has('w:'+t))say.classList.add('talk')}
 function mark(p){
   document.getElementById('pj').classList.toggle('active',p==='j');
   document.getElementById('pa').classList.toggle('active',p==='a');
@@ -189,6 +192,7 @@ function answer(b,ok,p){
 }
 say.onclick=()=>speak(cur.f.w);
 again.onclick=begin;
+document.getElementById('parent').onclick=()=>JV.panel(ITEMS.map(f=>({key:'w:'+f.w,label:f.w,emoji:f.e})),'سجّل الكلمات بصوتك');
 begin();
 </script>
 </body>

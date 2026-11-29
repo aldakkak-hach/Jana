@@ -276,7 +276,7 @@ const SND={move:()=>tone(330,.09,'triangle',.14),cap:()=>{tone(200,.12,'square',
 function confetti(){const fx=$('fx');fx.innerHTML='';
   ['🎉','⭐','🎈','🦄','👑','✨'].forEach(e=>{for(let k=0;k<4;k++){const s=document.createElement('span');s.textContent=e;s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';fx.appendChild(s)}});
   setTimeout(()=>fx.innerHTML='',5000)}
-function sayAr(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function sayAr(t){/* الصوت الآلي العربي موقوف: النص مكتوب على الشاشة */}
 
 /* ================= tabs ================= */
 let tab='play',sub='pieces';
