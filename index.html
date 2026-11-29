@@ -1,43 +1,38 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ألعاب جنى 🦄</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#ffe3f1,#e3f0ff);min-height:100vh;color:#4a2c6b;padding:16px 14px 40px}
-h1{text-align:center;font-size:clamp(28px,7vw,44px);margin:8px 0 2px}
-.sub{text-align:center;margin:0 0 18px;font-size:17px;opacity:.8}
-h2{font-size:22px;margin:22px 6px 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:900px;margin:0 auto}
-a.g{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:22px;padding:16px 8px;text-decoration:none;color:inherit;box-shadow:0 4px 0 rgba(120,80,160,.25);min-height:130px;text-align:center;font-weight:700;font-size:17px;transition:transform .1s}
-a.g:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,80,160,.25)}
-a.g span{font-size:52px;line-height:1}
-.wrap{max-width:900px;margin:0 auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#ffe3f1,#e3f0ff);color:#4a2c6b;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+h1{text-align:center;margin:0;font-size:min(7vw,5.5vh,44px);line-height:1.2}
+.grid{flex:1;min-height:0;margin-top:10px;display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}
+@media (orientation:landscape){.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr)}}
+a.g{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:22px;text-decoration:none;color:#3a2160;box-shadow:0 5px 0 rgba(90,50,140,.3);text-align:center;padding:4px;overflow:hidden}
+a.g:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(90,50,140,.3)}
+a.g span{font-size:min(9vw,8.5vh,64px);line-height:1}
+a.g b{font-size:min(3vw,2.6vh,20px);line-height:1.15}
+a.a{background:#fff3c4}a.b{background:#d5f5e3}a.c{background:#ffd9ec}
 </style></head><body>
-<h1>ألعاب جنى 🦄</h1><p class="sub">اختاري لعبة والعبي! بدون إعلانات ✨</p>
-<div class="wrap">
-<h2>🎲 ألعاب مع بابا أو الكمبيوتر</h2>
+<h1>ألعاب جنى 🦄</h1>
 <div class="grid">
-<a class="g" href="games/xo_computer.html"><span>❌⭕</span>إكس أو ضد الكمبيوتر</a>
-<a class="g" href="games/xo.html"><span>⭕</span>إكس أو</a>
-<a class="g" href="games/connect4_pro.html"><span>🔴🟡</span>أربعة في صف</a>
-<a class="g" href="games/chess_jana.html"><span>♟️</span>شطرنج جنى</a>
-<a class="g" href="games/ladders.html"><span>🐍</span>سلالم وثعابين</a>
-<a class="g" href="games/dots.html"><span>🔷</span>نقاط وصناديق</a>
+<a class="g a" href="games/xo_computer.html"><span>❌⭕</span><b>إكس أو ضد الكمبيوتر</b></a>
+<a class="g a" href="games/xo.html"><span>⭕</span><b>إكس أو</b></a>
+<a class="g a" href="games/connect4_pro.html"><span>🔴🟡</span><b>أربعة في صف</b></a>
+<a class="g a" href="games/chess_jana.html"><span>♟️</span><b>شطرنج جنى</b></a>
+<a class="g a" href="games/ladders.html"><span>🐍</span><b>سلالم وثعابين</b></a>
+<a class="g a" href="games/dots.html"><span>🔷</span><b>نقاط وصناديق</b></a>
+<a class="g b" href="games/animal_puzzle.html"><span>🧩</span><b>بازل الحيوانات</b></a>
+<a class="g b" href="games/memory.html"><span>🃏</span><b>لعبة الذاكرة</b></a>
+<a class="g b" href="games/animals.html"><span>🐾</span><b>اصطياد الحيوانات</b></a>
+<a class="g b" href="games/count.html"><span>🔢</span><b>كم عددهم؟</b></a>
+<a class="g b" href="games/worm.html"><span>🐛</span><b>الدودة الجائعة</b></a>
+<a class="g b" href="games/dollup.html"><span>👗</span><b>عروسة جنى</b></a>
+<a class="g c" href="games/letters2.html"><span>أ ب</span><b>حروف العيلة</b></a>
+<a class="g c" href="games/letter_g.html"><span>G g</span><b>حرف G</b></a>
+<a class="g c" href="games/g_song.html"><span>🎵</span><b>أغنية حرف G</b></a>
+<a class="g c" href="games/letter_h.html"><span>H h</span><b>حرف H</b></a>
+<a class="g c" href="games/h_academy.html"><span>🏫</span><b>مدرسة حرف H</b></a>
 </div>
-<h2>🧩 ألعاب ذكاء</h2>
-<div class="grid">
-<a class="g" href="games/animal_puzzle.html"><span>🧩</span>بازل الحيوانات</a>
-<a class="g" href="games/memory.html"><span>🃏</span>لعبة الذاكرة</a>
-<a class="g" href="games/animals.html"><span>🐾</span>اصطياد الحيوانات</a>
-<a class="g" href="games/count.html"><span>🔢</span>كم عددهم؟</a>
-<a class="g" href="games/worm.html"><span>🐛</span>الدودة الجائعة</a>
-<a class="g" href="games/dollup.html"><span>👗</span>عروسة جنى</a>
-</div>
-<h2>🔤 نتعلم الحروف</h2>
-<div class="grid">
-<a class="g" href="games/letters2.html"><span>أ</span>حروف العيلة</a>
-<a class="g" href="games/letter_g.html"><span>G g</span>حرف G</a>
-<a class="g" href="games/g_song.html"><span>🎵</span>أغنية حرف G</a>
-<a class="g" href="games/letter_h.html"><span>H h</span>حرف H</a>
-<a class="g" href="games/h_academy.html"><span>🏫</span>مدرسة حرف H</a>
-</div></div></body></html>
+<script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(v){if(v.touches.length>1)v.preventDefault()},{passive:false});</script>
+</body></html>

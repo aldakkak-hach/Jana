@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أغنية حرف G</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,45 @@ button:focus-visible{outline:3px solid var(--ink)}
 #msg{text-align:center;font-size:.95rem;opacity:.75;min-height:1.4rem}
 @media (prefers-reduced-motion:reduce){.s{transition:none}}
 </style>
+<!--jana-common-->
+<style id="jana-common">
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;overscroll-behavior:none}
+button,a,.card,.cell,[role=button]{touch-action:manipulation}
+#janaBack{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:99999;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:26px;background:#7c4dff;color:#fff;font:800 20px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5,0 6px 14px rgba(0,0,0,.25);-webkit-user-select:none;user-select:none}
+#janaBack:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2bb5}
+</style>
+<script>
+(function(){
+ ['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+ document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
+ document.addEventListener('contextmenu',function(e){e.preventDefault()});
+ 
+ var SKIP=false;
+ function fit(){
+  var w=document.getElementById('janaFit');if(!w||SKIP)return;
+  w.style.transform='none';w.style.height='auto';
+  var vh=window.innerHeight,vw=window.innerWidth,h=w.scrollHeight,cw=Math.max(w.scrollWidth,1);
+  var s=Math.min(vh/h,vw/cw,1.6);if(s<.5)s=.5;
+  if(Math.abs(s-1)<.02)s=1;window.janaScale=s;
+  w.style.transformOrigin='top center';w.style.transform=s===1?'none':'scale('+s+')';
+  w.style.height=(h*s)+'px';
+ }
+ var pend=0;function sched(){if(pend)return;pend=1;setTimeout(function(){pend=0;fit()},120)}
+ function wrap(){
+  if(SKIP||document.getElementById('janaFit'))return;
+  var w=document.createElement('div');w.id='janaFit';w.style.cssText='width:100%;position:relative';
+  var kids=Array.prototype.slice.call(document.body.childNodes).filter(function(n){return !(n.nodeType===1&&(n.tagName==='SCRIPT'||n.id==='janaBack'))});
+  kids.forEach(function(n){w.appendChild(n)});document.body.insertBefore(w,document.body.firstChild);
+  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  new MutationObserver(sched).observe(w,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
+  fit();setTimeout(fit,300);setTimeout(fit,1000);
+ }
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../index.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ function boot(){add();wrap()} if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+ window.addEventListener('load',function(){wrap();sched()});
+})();
+</script>
 </head>
 <body>
 <main>
