@@ -95,7 +95,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
   window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
   fit();setTimeout(fit,300);setTimeout(fit,1000);
  }
- function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../index.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../arabic.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
  function boot(){add();wrap()} if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
  window.addEventListener('load',function(){wrap();sched()});
 })();

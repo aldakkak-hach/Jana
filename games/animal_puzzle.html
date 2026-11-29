@@ -89,7 +89,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
   window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
   fit();setTimeout(fit,300);setTimeout(fit,1000);
  }
- function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../index.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../games.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
  function boot(){add();wrap()} if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
  window.addEventListener('load',function(){wrap();sched()});
 })();
@@ -102,7 +102,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
   <div class="row" id="lv"></div>
   <div id="status" aria-live="polite"></div>
   <div id="area"><div id="board"><div id="ghost"></div></div></div>
-  <div class="row"><button class="btn" id="hn">👁️ الصورة</button><button class="btn" id="hp">💡 دلّيني</button><button class="btn main" id="ag">🔄 من جديد</button></div>
+  <div class="row"><button class="btn on" id="hn">🖼️ إزالة الخلفية</button><button class="btn" id="hp">💡 دلّيني</button><button class="btn main" id="ag">🔄 من جديد</button></div>
 </main>
 <div id="fx"></div>
 <script>
@@ -137,7 +137,7 @@ const SC={
 const PICS=[['cat','🐱','القطة','برافو جنى! القطة اكتملت 🐱'],['forest','🌲','الغابة','برافو جنى! وصلتي للغابة 🌲'],['safari','🦁','السفاري','برافو جنى! لقيتي كل حيوانات السفاري 🦁'],['farm','🐄','المزرعة','برافو جنى! المزرعة اكتملت 🐄'],['sea','🐬','البحر','برافو جنى! البحر اكتمل 🐬'],['dino','🦕','ديناصور','برافو جنى! لقيتي كل الديناصورات 🦕'],['jungle','🐯','الأدغال','برافو جنى! وصلتي للأدغال 🐯'],['arctic','🐧','القطب','برافو جنى! البطاريق سعيدة 🐧'],['pets','🐶','حيوانات البيت','برافو جنى! حيوانات البيت اكتملت 🐶']];
 const LV=[{g:[5,4],t:'🦊 متوسط',d:'٢٠ قطعة',hint:false},{g:[6,5],t:'🦁 صعب',d:'٣٠ قطعة',hint:false},{g:[8,6],t:'🐉 خبيرة',d:'٤٨ قطعة',hint:true}];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let pic='cat',lvl=0,hint=LV[0].hint,placed=0,total=0,z=10,stars=ls.get('pz_stars',0),T=0;
+let pic='cat',lvl=0,hint=true,placed=0,total=0,z=10,stars=ls.get('pz_stars',0),T=0;
 const $=id=>document.getElementById(id),area=$('area'),board=$('board'),ghost=$('ghost'),status=$('status');
 $('stars').textContent='⭐ '+stars;
 let ac;function tone(f,d,w){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),k=ac.createGain(),s=ac.currentTime+(w||0);o.type='triangle';o.frequency.value=f;k.gain.setValueAtTime(0,s);k.gain.linearRampToValueAtTime(.14,s+.02);k.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(k);k.connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
@@ -151,8 +151,8 @@ function ui(){
     g.clearRect(0,0,W,H);const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);pic='photo';ui();build()};im.src=r.result};r.readAsDataURL(f)};
   p.appendChild(l);
   const v=$('lv');v.innerHTML='';
-  LV.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(lvl===i?' on':'');b.textContent=o.t+' • '+o.d;b.onclick=()=>{lvl=i;hint=o.hint;ui();build()};v.appendChild(b)});
-  $('hn').classList.toggle('on',hint);
+  LV.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(lvl===i?' on':'');b.textContent=o.t+' • '+o.d;b.onclick=()=>{lvl=i;ui();build()};v.appendChild(b)});
+  $('hn').classList.toggle('on',hint);$('hn').textContent=hint?'🖼️ إزالة الخلفية':'🖼️ إظهار الخلفية';
 }
 /* jigsaw edge: from (ax,ay) to (bx,by), outward normal (nx,ny), s = +1 bump out / -1 notch in / 0 flat */
 function edge(q,ax,ay,bx,by,nx,ny,s,t){
@@ -172,7 +172,7 @@ function build(){
   const pw=Math.ceil(cw+2*t),ph=Math.ceil(ch+2*t),top=BH+16,tray=Math.max(ph*1.2,total*pw*ph*.6/aw);
   area.style.height=(top+tray)+'px';
   board.style.left=bx+'px';board.style.width=(BW+8)+'px';board.style.height=(BH+8)+'px';
-  ghost.style.backgroundImage='url('+cv.toDataURL('image/jpeg',.85)+')';ghost.style.opacity=hint?.3:0;
+  ghost.style.backgroundImage='url('+cv.toDataURL('image/jpeg',.85)+')';ghost.style.opacity=hint?.35:0;
   const hE=[],vE=[],sg=()=>Math.random()<.5?1:-1;
   for(let r=0;r<=rows;r++){hE[r]=[];for(let c=0;c<cols;c++)hE[r][c]=sg()}
   for(let r=0;r<rows;r++){vE[r]=[];for(let c=0;c<=cols;c++)vE[r][c]=sg()}
@@ -221,7 +221,7 @@ function win(){
   const m=(PICS.find(x=>x[0]===pic)||[0,0,0,'برافو جنى! خلّصتي البازل 🎉'])[3];
   status.textContent=m;stars+=[2,3,5][lvl];ls.set('pz_stars',stars);$('stars').textContent='⭐ '+stars;confetti();[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12));
 }
-$('hn').onclick=()=>{hint=!hint;ghost.style.opacity=hint?.3:0;$('hn').classList.toggle('on',hint)};
+$('hn').onclick=()=>{hint=!hint;ghost.style.opacity=hint?.35:0;$('hn').classList.toggle('on',hint);$('hn').textContent=hint?'🖼️ إزالة الخلفية':'🖼️ إظهار الخلفية'};
 $('hp').onclick=help;
 $('ag').onclick=build;
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(placed===0)build()},300)});
