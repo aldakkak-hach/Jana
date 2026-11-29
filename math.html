@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>الحساب</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#ffe3f1,#e3f0ff);color:#4a2c6b;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:center;position:relative;min-height:56px}
+h1{text-align:center;margin:0;font-size:min(7vw,5.5vh,44px);line-height:1.2}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;height:48px;padding:0 18px;border-radius:24px;background:#7c4dff;color:#fff;font:800 19px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5}
+.back:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #4b2bb5}
+.grid{flex:1;min-height:0;margin-top:10px;display:grid;gap:12px}
+a.g{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:24px;text-decoration:none;color:#3a2160;box-shadow:0 5px 0 rgba(90,50,140,.3);text-align:center;padding:6px;overflow:hidden}
+a.g:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(90,50,140,.3)}
+a.g span{line-height:1}
+a.a{background:#fff3c4}a.b{background:#d5f5e3}a.c{background:#ffd9ec}a.d{background:#d9ecff}
+.grid{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr}a.g span{font-size:min(16vw,18vh,130px)}a.g b{font-size:min(4vw,4vh,34px)}</style></head><body>
+<header><a class="back" href="index.html">🏠 رجوع</a><h1>🔢 الحساب</h1></header>
+<div class="grid">
+<a class="g a" href="games/calc.html"><span>➕➖</span><b>عمليات الحساب</b></a>
+<a class="g b" href="games/count.html"><span>🔢</span><b>كم عددهم؟</b></a>
+</div><script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(v){if(v.touches.length>1)v.preventDefault()},{passive:false});</script></body></html>
