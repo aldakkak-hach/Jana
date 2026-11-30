@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>اخترعي قصتك</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#ffe3f1,#e3f0ff)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#3a2160;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px);gap:8px}
+header{display:flex;align-items:center;justify-content:center;height:56px;flex:none;padding-left:150px;gap:10px}
+header h1{margin:0;font-size:26px;white-space:nowrap}
+#steps{display:flex;gap:8px;justify-content:center;flex:none}
+#steps i{width:14px;height:14px;border-radius:50%;background:#d8c8ee}#steps i.on{background:#7c4dff;transform:scale(1.35)}#steps i.d{background:#43a047}
+#q{text-align:center;font-weight:800;font-size:clamp(26px,min(5vw,5vh),44px);flex:none;display:flex;align-items:center;justify-content:center;gap:12px}
+#q span{font-size:1.4em}
+#pick{flex:1;min-height:0;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:clamp(8px,1.6vw,18px)}
+@media (orientation:portrait){#pick{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}}
+.c{border:0;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(90,50,140,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;font-family:inherit;color:#3a2160;font-weight:800;transition:transform .12s}
+.c:active{transform:translateY(5px) scale(.97);box-shadow:none}
+.c span{font-size:clamp(50px,min(11vw,15vh),120px);line-height:1}
+.c b{font-size:clamp(16px,min(2.6vw,3vh),26px)}
+#book{flex:1;min-height:0;display:none;flex-direction:column;gap:8px}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#scene{position:relative;container-type:size;aspect-ratio:4/3;height:100%;max-width:100%;border-radius:28px;overflow:hidden;box-shadow:0 6px 0 rgba(90,50,140,.3);touch-action:none}
+.it{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.st{position:absolute;transform:translate(-50%,-50%);line-height:1;touch-action:none;cursor:grab;animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+.bob{animation:bob 2.2s ease-in-out infinite alternate}.sway{animation:sway 2s ease-in-out infinite alternate}.spin{animation:spin 14s linear infinite}.pp{animation:pp .9s ease-in-out infinite alternate}.fly{animation:fly 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(-50%,-58%)}}@keyframes sway{to{transform:translate(-50%,-50%) rotate(10deg)}}@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes pp{to{transform:translate(-50%,-50%) scale(1.25)}}@keyframes fly{to{transform:translate(-50%,-85%) rotate(8deg)}}
+#hint{flex:none;text-align:center;font-size:clamp(15px,2.3vh,20px);background:#fff;border-radius:20px;padding:6px 14px;box-shadow:0 3px 0 rgba(90,50,140,.2)}
+#bar{display:flex;gap:8px;justify-content:center;align-items:center;flex:none;flex-wrap:wrap}
+.nv{height:60px;min-width:80px;padding:0 20px;border-radius:30px;border:0;background:#7c4dff;color:#fff;font:800 28px system-ui;box-shadow:0 4px 0 #4b2bb5}
+.nv:disabled{opacity:.35}.nv:active{transform:translateY(3px);box-shadow:none}
+#stk{display:flex;gap:4px;justify-content:center;flex:none;flex-wrap:wrap}
+#stk button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:30px;box-shadow:0 3px 0 rgba(90,50,140,.25);padding:0}
+#stk button:active{transform:translateY(3px);box-shadow:none}
+.sm{height:46px;padding:0 16px;border-radius:23px;border:0;background:#fff;font:800 17px system-ui;color:#3a2160;box-shadow:0 3px 0 rgba(90,50,140,.25)}
+.sm:active{transform:translateY(3px);box-shadow:none}
+#pg{display:flex;gap:6px}#pg i{width:12px;height:12px;border-radius:50%;background:#d8c8ee}#pg i.on{background:#7c4dff;transform:scale(1.3)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;top:-40px;font-size:2rem;animation:cf 2.4s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<!--jana-common-->
+<style id="jana-common">
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;overscroll-behavior:none}
+button,a,.card,.cell,[role=button]{touch-action:manipulation}
+#janaBack{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:99999;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:26px;background:#7c4dff;color:#fff;font:800 20px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5,0 6px 14px rgba(0,0,0,.25);-webkit-user-select:none;user-select:none}
+#janaBack:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2bb5}
+</style>
+<script>
+(function(){
+ ['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+ document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
+ var last=0;document.addEventListener('touchend',function(ev){var n=Date.now();if(n-last<350&&!/INPUT|TEXTAREA/.test((ev.target||{}).tagName||''))ev.preventDefault();last=n},{passive:false});
+ document.addEventListener('contextmenu',function(e){e.preventDefault()});
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../stories.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+})();
+</script>
+</head>
+<body>
+<header><h1>🎭 اخترعي قصتك</h1></header>
+<div id="steps"></div>
+<div id="q"></div>
+<div id="pick"></div>
+<div id="book">
+ <div id="hint"></div>
+ <div id="wrap"><div id="scene"></div></div>
+ <div id="stk"></div>
+ <div id="bar"><button class="nv" id="next">◀</button><div id="pg"></div><button class="nv" id="prev">▶</button><button class="sm" id="clr">🧹 امسحي</button><button class="sm" id="rnd">🎲 قصة جديدة</button><button class="sm" id="sav">📸 حفظ</button><button class="sm" id="again">✏️ غيّري</button></div>
+</div>
+<div id="fx"></div>
+<script>
+const $=id=>document.getElementById(id);
+const HEROES=[['🐰','أرنب'],['🐱','قطة'],['🐻','دب'],['🦊','ثعلب'],['🦄','حصان خيالي'],['🐧','بطريق'],['🐉','تنين لطيف'],['👧','بنت']];
+const PLACES=[
+ {e:'🌲',n:'غابة',top:'#bfe8ff',bot:'#6fcf6a',split:.62,d:[['🌲',12,48,28],['🌳',88,50,26],['🍄',30,86,10],['🍄',70,88,9],['🐦',62,18,10,'sway'],['☀️',86,12,12,'spin']]},
+ {e:'🌊',n:'بحر',top:'#a8e0ff',bot:'#f6dba2',split:.55,mid:'#42a5f5',d:[['🌊',20,58,22,'sway'],['🌊',70,60,22,'sway'],['🐚',20,88,9],['🦀',78,86,10,'bob'],['🐠',50,56,10,'bob'],['☀️',86,12,12,'spin']]},
+ {e:'🚀',n:'فضاء',top:'#1a1650',bot:'#3a2a8a',split:1,d:[['🪐',20,26,18,'sway'],['🌙',82,22,14,'sway'],['⭐',44,12,8,'pp'],['⭐',64,40,7,'pp'],['⭐',12,60,7,'pp'],['🛸',76,52,12,'bob']]},
+ {e:'🏰',n:'قصر',top:'#ffd1ec',bot:'#9fdca0',split:.68,d:[['🏰',74,50,34],['☁️',22,16,14,'sway'],['☁️',60,10,12,'sway'],['🌷',14,86,9],['🌸',34,88,8]]},
+ {e:'🌷',n:'حديقة',top:'#d6f0ff',bot:'#7ccf7c',split:.6,d:[['🌻',14,70,18,'sway'],['🌷',86,74,16,'sway'],['🦋',30,30,10,'bob'],['🐝',72,28,9,'bob'],['🏡',80,46,16],['☀️',86,10,12,'spin']]},
+ {e:'❄️',n:'ثلج',top:'#cfeeff',bot:'#ffffff',split:.62,d:[['🏔️',20,48,28],['⛄',82,66,20,'bob'],['❄️',40,18,10,'sway'],['❄️',66,30,8,'sway'],['🌲',62,56,14]]},
+ {e:'🚜',n:'مزرعة',top:'#d9f1ff',bot:'#9be28b',split:.6,d:[['🌾',12,70,18,'sway'],['🏡',80,46,22],['🐄',24,80,14],['🐔',60,86,9,'bob'],['☁️',28,14,12,'sway']]},
+ {e:'🍭',n:'عالم الحلوى',top:'#ffd9ec',bot:'#ffb3d9',split:.6,d:[['🍭',14,52,22,'sway'],['🍩',84,56,18,'bob'],['🧁',28,84,12],['🍬',70,86,10],['🍦',50,20,12,'bob'],['☁️',80,14,12,'sway']]}
+];
+const EVENTS=[
+ {e:'💎',n:'لقيت كنز',it:[['📦',30,78,16,'bob'],['💎',68,70,12,'pp'],['🗝️',50,84,10,'sway'],['✨',24,60,9,'pp'],['✨',74,54,9,'pp']],h:'شو في بالصندوق؟ شو بدو يعمل فيه البطل؟'},
+ {e:'⛈️',n:'جت عاصفة',it:[['⛈️',50,16,24,'sway'],['🌧️',24,32,12,'bob'],['🌧️',76,34,12,'bob'],['💨',20,70,12,'sway'],['☔',74,76,12,'bob']],h:'شو حسّ البطل؟ وين راح يستخبى؟'},
+ {e:'🤝',n:'لقى صديق',it:[['🐿️',74,70,20,'bob'],['💬',62,40,12,'pp'],['💖',40,34,10,'pp'],['🎈',22,60,12,'bob']],h:'مين هاد الصديق الجديد؟ شو بدهم يلعبوا؟'},
+ {e:'🪄',n:'سحر',it:[['🪄',28,70,16,'sway'],['✨',60,30,14,'pp'],['🌟',76,56,12,'pp'],['⭐',40,18,10,'pp'],['🦋',78,28,10,'bob']],h:'شو صار بالسحر؟ شو تغيّر؟'},
+ {e:'🗺️',n:'ضاع',it:[['🗺️',26,72,16,'bob'],['❓',66,24,18,'pp'],['🧭',74,72,12,'sway'],['🔦',30,34,10,'sway']],h:'وين هو؟ كيف بدو يرجع؟'},
+ {e:'🍎',n:'جوعان',it:[['🍎',26,70,12,'bob'],['🥕',72,72,12,'bob'],['🍕',50,84,10,'sway'],['😋',70,32,12,'pp'],['🍌',34,36,9,'bob']],h:'شو بدو يأكل؟ مين بيشاركه؟'},
+ {e:'🎈',n:'طار',it:[['🎈',30,24,16,'fly'],['🎈',50,16,16,'fly'],['🎈',70,24,16,'fly'],['☁️',20,50,12,'sway'],['🐦',82,44,9,'sway']],h:'وين راح؟ شو شاف من فوق؟'},
+ {e:'🕳️',n:'مغارة',it:[['🕳️',70,74,20],['🦇',30,28,10,'sway'],['🔦',28,72,12,'sway'],['👀',70,66,8,'pp'],['🕸️',86,20,10]],h:'شو في بالمغارة؟ هل البطل بيخاف؟'}
+];
+const ENDS=[
+ {e:'🎉',n:'حفلة',it:[['🎉',28,24,16,'pp'],['🎂',70,76,18,'bob'],['🎈',22,60,14,'bob'],['🎈',80,34,14,'bob'],['🎶',50,16,10,'bob']],h:'مين جا عالحفلة؟ شو أكلوا؟'},
+ {e:'🌈',n:'قوس قزح',it:[['🌈',50,30,40],['😊',76,70,12,'pp'],['☁️',16,16,12,'sway'],['☁️',82,12,12,'sway']],h:'ليش البطل سعيد؟ شو تعلّم؟'},
+ {e:'🏠',n:'رجع البيت',it:[['🏠',74,60,26],['💤',50,26,12,'bob'],['🌙',22,20,14,'sway'],['⭐',44,12,8,'pp']],h:'مين استقبله؟ شو حكى لهم؟'},
+ {e:'💖',n:'حضن',it:[['💖',50,24,16,'pp'],['🤗',28,70,18,'bob'],['💕',72,36,12,'pp'],['🌸',80,76,10,'sway']],h:'مين حضنه؟ شو قال؟'}
+];
+const STICK=['⭐','❤️','🌈','🦋','🌸','🎈','☁️','🍎','🐞','✨'];
+const STEPQ=[['👀','مين البطل؟'],['🗺️','وين؟'],['❓','شو صار؟'],['🏁','كيف خلصت؟']];
+let step=0,pick=[null,null,null,null],pg=0,stk=[[],[],[]];
+function tone(f,d=.09,t0=0){try{window.AC=window.AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function confetti(){const fx=$('fx');['✨','⭐','💖','🎉','🌟'].forEach(em=>{for(let i=0;i<5;i++){const s=document.createElement('span');s.textContent=em;s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*.5+'s';fx.appendChild(s);setTimeout(()=>s.remove(),3200)}})}
+function showPick(){
+ $('book').style.display='none';$('pick').style.display='grid';$('q').style.display='flex';$('steps').style.display='flex';
+ $('steps').innerHTML=STEPQ.map((_,i)=>`<i class="${i===step?'on':i<step?'d':''}"></i>`).join('');
+ $('q').innerHTML=`<span>${STEPQ[step][0]}</span>${STEPQ[step][1]}`;
+ const list=[HEROES.map(([e,n])=>({e,n})),PLACES,EVENTS,ENDS][step];
+ $('pick').innerHTML=list.map((x,i)=>`<button class="c" data-i="${i}"><span>${x.e}</span><b>${x.n}</b></button>`).join('');
+}
+$('pick').onclick=e=>{const b=e.target.closest('.c');if(!b)return;pick[step]=+b.dataset.i;tone(560+step*90,.09);tone(780+step*90,.1,.07);
+ if(step<3){step++;showPick()}else{startBook()}};
+function bgOf(p){const P=PLACES[pick[1]];return P.mid?`linear-gradient(${P.top} 0%,${P.top} ${P.split*30}%,${P.mid} ${P.split*30}%,${P.mid} ${P.split*100}%,${P.bot} ${P.split*100}%)`:P.split>=1?`linear-gradient(${P.top},${P.bot})`:`linear-gradient(${P.top} 0%,${P.top} ${P.split*100}%,${P.bot} ${P.split*100}%)`}
+function pageItems(p){
+ const P=PLACES[pick[1]],H=HEROES[pick[0]][0],E=EVENTS[pick[2]],N=ENDS[pick[3]];
+ const base=P.d.map(x=>x.slice());
+ if(p===0)return[...base,[H,50,66,34,'bob'],['👋',70,48,10,'sway']];
+ if(p===1)return[...base,...E.it,[H,50,64,30,'bob'],[(pick[2]===1||pick[2]===7||pick[2]===4)?'😮':'🤩',50,34,10,'pp']];
+ return[...base,...N.it,[H,50,66,32,'bob'],['😊',50,34,10,'pp']];
+}
+const HINTS=()=>['👀 اسألي: مين هالبطل؟ شو اسمو؟ وين هو؟ شو بيحب يعمل؟ — وبعدين اضغطي ◀',`❓ اسألي: ${EVENTS[pick[2]].h}`,`🏁 اسألي: ${ENDS[pick[3]].h}`];
+function drawBook(){
+ const sc=$('scene');sc.style.background=bgOf();
+ sc.innerHTML=pageItems(pg).map(([e,x,y,s,a])=>`<span class="it ${a||''}" style="left:${x}%;top:${y}%;font-size:${s}cqw">${e}</span>`).join('');
+ stk[pg].forEach(s=>addSt(s,false));
+ $('hint').textContent=HINTS()[pg];
+ $('pg').innerHTML=[0,1,2].map(i=>`<i class="${i===pg?'on':''}"></i>`).join('');
+ $('next').disabled=pg>=2;$('prev').disabled=pg<=0;
+}
+function startBook(){pg=0;stk=[[],[],[]];$('pick').style.display='none';$('q').style.display='none';$('steps').style.display='none';$('book').style.display='flex';
+ $('stk').innerHTML=STICK.map(s=>`<button data-s="${s}">${s}</button>`).join('');drawBook();confetti();tone(660,.1);tone(880,.12,.08);tone(1100,.15,.18)}
+function addSt(s,isNew){const sc=$('scene');const el=document.createElement('span');el.className='st';el.textContent=s.e;el.style.left=s.x+'%';el.style.top=s.y+'%';el.style.fontSize=s.sz+'cqw';
+ let dr=false;
+ el.onpointerdown=ev=>{ev.preventDefault();el.setPointerCapture(ev.pointerId);dr=true;el.style.animation='none';el.style.zIndex=10};
+ el.onpointermove=ev=>{if(!dr)return;const r=sc.getBoundingClientRect();s.x=Math.max(3,Math.min(97,(ev.clientX-r.left)/r.width*100));s.y=Math.max(3,Math.min(97,(ev.clientY-r.top)/r.height*100));el.style.left=s.x+'%';el.style.top=s.y+'%'};
+ el.onpointerup=el.onpointercancel=()=>{dr=false};
+ if(!isNew)el.style.animation='none';sc.appendChild(el)}
+$('stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s={e:b.dataset.s,x:20+Math.random()*60,y:25+Math.random()*50,sz:9+Math.random()*5};stk[pg].push(s);addSt(s,true);tone(700+Math.random()*400,.08)};
+$('next').onclick=()=>{if(pg<2){pg++;drawBook();tone(600,.07);if(pg===2)confetti()}};
+$('prev').onclick=()=>{if(pg>0){pg--;drawBook();tone(500,.07)}};
+$('clr').onclick=()=>{stk[pg]=[];drawBook();tone(400,.08)};
+$('again').onclick=()=>{step=0;pick=[null,null,null,null];showPick()};
+$('rnd').onclick=()=>{pick=[HEROES.length,PLACES.length,EVENTS.length,ENDS.length].map(n=>Math.floor(Math.random()*n));startBook()};
+/* save: 3 scenes side by side */
+function save(){
+ const W=520,H=390,c=document.createElement('canvas');c.width=W*3;c.height=H+70;const g=c.getContext('2d');
+ g.fillStyle='#fff7fb';g.fillRect(0,0,c.width,c.height);
+ const P=PLACES[pick[1]];
+ for(let p=0;p<3;p++){
+  const x0=(2-p)*W,gr=g.createLinearGradient(0,0,0,H);
+  if(P.split>=1){gr.addColorStop(0,P.top);gr.addColorStop(1,P.bot)}else{gr.addColorStop(0,P.top);gr.addColorStop(P.split,P.top);gr.addColorStop(Math.min(.999,P.split+.001),P.bot);gr.addColorStop(1,P.bot)}
+  g.save();g.beginPath();g.rect(x0+6,35,W-12,H-6);g.clip();g.translate(x0+6,35);g.fillStyle=gr;g.fillRect(0,0,W-12,H);
+  g.textAlign='center';g.textBaseline='middle';
+  const items=[...pageItems(p).map(i=>({e:i[0],x:i[1],y:i[2],s:i[3]})),...stk[p].map(s=>({e:s.e,x:s.x,y:s.y,s:s.sz}))];
+  items.forEach(i=>{g.font=(i.s/100*(W-12))+'px serif';g.fillText(i.e,i.x/100*(W-12),i.y/100*H)});
+  g.restore();
+  g.fillStyle='#7c4dff';g.font='bold 26px system-ui';g.textAlign='center';g.fillText(['١  البداية','٢  شو صار؟','٣  النهاية'][p],x0+W/2,18);
+ }
+ g.fillStyle='#3a2160';g.font='bold 30px system-ui';g.textAlign='center';g.fillText('قصة جنى 🦄',c.width/2,H+55);
+ c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='jana-story.png';document.body.appendChild(a);a.click();a.remove();confetti();tone(880,.15)},'image/png');
+}
+$('sav').onclick=save;
+showPick();
+</script>
+</body>
+</html>
