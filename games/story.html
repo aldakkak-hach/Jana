@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قصة</title>
-<script src="voice.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff3d6}
@@ -60,9 +59,7 @@ button,a,.card,.cell,[role=button]{touch-action:manipulation}
 <body>
 <header><h1 id="ttl"></h1></header>
 <div id="main"><div id="sceneWrap"><div id="scene"></div></div><div id="side"><div id="txt"></div><div id="opts"></div></div></div>
-<div id="nav"><button id="next" aria-label="التالي">◀</button><button class="snd" id="snd" aria-label="اسمعي">🔊</button><div id="dots"></div><button id="prev" aria-label="السابق">▶</button></div>
-<div id="go"><button id="goBtn" aria-label="ابدأ القصة"><span id="goE"></span><b>▶</b></button></div>
-<button id="parent">🎙️ وضع الأهل</button>
+<div id="nav"><button id="next" aria-label="التالي">◀</button><div id="dots"></div><button id="prev" aria-label="السابق">▶</button></div>
 <div id="fx"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -109,14 +106,8 @@ let ST,N,hasQ=true;let pg=0,answered=false;
 const key=n=>'s:'+ST.id+':'+(n>=ST.pages.length?'q':n);
 function tone(f,d=.09,t0=0){try{window.AC=window.AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function confetti(){const fx=$('fx');['✨','⭐','💖','🌸','🎉'].forEach(em=>{for(let i=0;i<5;i++){const s=document.createElement('span');s.textContent=em;s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*.5+'s';fx.appendChild(s);setTimeout(()=>s.remove(),3200)}})}
-function arVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/laila|zeina|salma|hoda|noura|female/i.test(x.name))||v[0]||null}catch(e){return null}}
-function play(){if(READER)return;const k=key(pg);const sn=$('snd');sn.classList.remove('talk');JV.stop();try{speechSynthesis.cancel()}catch(e){}
- if(!started)return;
- if(JV.has(k)){sn.classList.add('talk');JV.play(k,()=>sn.classList.remove('talk'));return}
- /* بدون تسجيل: صوت آلي احتياطي (يختفي تلقائياً لما تتسجل الصفحة بصوت بشري) */
- try{const t=pg>=ST.pages.length?ST.q.t:ST.pages[pg].t;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';const v=arVoice();if(v)u.voice=v;u.rate=.8;u.pitch=1.35;u.onend=u.onerror=()=>sn.classList.remove('talk');sn.classList.add('talk');speechSynthesis.speak(u)}catch(e){sn.classList.remove('talk')}}
-let started=false;
-function start(){started=true;$('go').remove();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}play()}
+function play(){}
+let started=true;
 function show(){
  const isQ=hasQ&&pg>=ST.pages.length;const p=isQ?{t:ST.q.t,bg:ST.pages[ST.pages.length-1].bg,it:[['❓',50,28,22,'bob'],['🤔',50,64,34,'bob']]}:ST.pages[pg];
  answered=false;
@@ -126,21 +117,17 @@ function show(){
  $('opts').innerHTML=isQ?ST.q.o.map(([e,l,ok],i)=>`<button class="opt" data-ok="${ok}"><span>${e}</span><small>${l}</small></button>`).join(''):'';
  $('dots').innerHTML=Array.from({length:N},(_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('');
  $('next').disabled=pg>=N-1;$('prev').disabled=pg<=0;
- setTimeout(play,350);
 }
 $('next').onclick=()=>{if(pg<N-1){pg++;show();tone(600,.07)}};
 $('prev').onclick=()=>{if(pg>0){pg--;show();tone(500,.07)}};
-$('snd').onclick=()=>{play()};
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||answered)return;
  if(b.dataset.ok==='1'){answered=true;b.classList.add('right');tone(660,.1);tone(880,.12,.08);tone(1100,.15,.18);confetti();$('txt').textContent='🌟 برافو! '+ST.lesson}
  else{b.classList.add('wrong');tone(300,.15)}});
-$('parent').onclick=()=>{const items=ST.pages.map((p,i)=>({key:key(i),label:'صفحة '+(i+1),emoji:'📖',text:p.t}));items.push({key:key(ST.pages.length),label:'السؤال',emoji:'❓',text:ST.q.t});JV.panel(items,'سجّلي القصة بصوتك')};
 function boot(){
  hasQ=!!ST.q;N=ST.pages.length+(hasQ?1:0);
  document.title=ST.title;$('ttl').textContent=(READER?'🌙 ':'📖 ')+ST.title;
- if(READER){setTimeout(()=>{const a=document.getElementById('janaBack');if(a)a.href='../bedtime.html'},400);window.addEventListener('load',()=>{const a=document.getElementById('janaBack');if(a)a.href='../bedtime.html'});started=true;$('go').remove();$('snd').style.display='none';$('parent').style.display='none';document.getElementById('txt').style.fontSize='clamp(28px,4vw,46px)'}
- else{const c=ST.pages[0].it.filter(x=>/[🐰🐢👧]/u.test(x[0]))[0];$('goE').textContent=c?c[0]:'📖';$('goBtn').onclick=start;try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
- if(!READER)JV.ready.then(show);show();
+ if(READER){setTimeout(()=>{const a=document.getElementById('janaBack');if(a)a.href='../bedtime.html'},400);window.addEventListener('load',()=>{const a=document.getElementById('janaBack');if(a)a.href='../bedtime.html'});document.getElementById('txt').style.fontSize='clamp(28px,4vw,46px)'}
+ show();
 }
 if(READER){fetch('../data/bedtime.json?'+Date.now()).then(r=>r.json()).then(L=>{const id=QS.get('i');ST=L.find(x=>x.id===id)||L[L.length-1];boot()}).catch(()=>{$('txt').textContent='ما قدرنا نفتح القصة، جرّبي مرة ثانية'})}
 else{ST=STORIES[+sid]||STORIES[0];boot()}
