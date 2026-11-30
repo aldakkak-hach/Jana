@@ -1,24 +1,57 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ألعاب جنى 🦄</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+<title>ألعاب جنى 🦄</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
-body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#ffe3f1,#e3f0ff);color:#4a2c6b;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:center;position:relative;min-height:56px}
-h1{text-align:center;margin:0;font-size:min(7vw,5.5vh,44px);line-height:1.2}
-.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;height:48px;padding:0 18px;border-radius:24px;background:#7c4dff;color:#fff;font:800 19px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5}
-.back:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #4b2bb5}
-.grid{flex:1;min-height:0;margin-top:10px;display:grid;gap:12px}
-a.g{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:24px;text-decoration:none;color:#3a2160;box-shadow:0 5px 0 rgba(90,50,140,.3);text-align:center;padding:6px;overflow:hidden}
-a.g:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(90,50,140,.3)}
-a.g span{line-height:1}
-a.a{background:#fff3c4}a.b{background:#d5f5e3}a.c{background:#ffd9ec}a.d{background:#d9ecff}
-.grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}@media (orientation:landscape){.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr}}a.g span{font-size:min(14vw,20vh,150px)}a.g b{font-size:min(3.4vw,4.5vh,34px);line-height:1.2}@media (orientation:portrait){a.g span:not(.txt){font-size:min(24vw,16vh,160px)!important}a.g span.txt{font-size:min(14vw,9vh,90px)!important}a.g b{font-size:min(5vw,3.4vh,36px)!important}}</style></head><body>
-<header><h1>ألعاب جنى 🦄</h1></header>
-<div class="grid">
-<a class="g a" href="games.html"><span>🎮</span><b>الألعاب</b></a>
-<a class="g c" href="arabic.html"><span class="txt" style="font-size:min(6.5vw,11vh,80px);font-weight:800;white-space:nowrap">أ ب ت</span><b>تعلّمي العربي</b></a>
-<a class="g d" href="english.html"><span class="txt" style="font-size:min(6.5vw,11vh,80px);font-weight:800;white-space:nowrap">A B C</span><b>تعلّمي الإنجليزي</b></a>
-<a class="g a" href="math.html"><span style="font-size:min(5.5vw,10vh,70px);font-weight:800;white-space:nowrap">٢+٣</span><b>تعلّمي الحساب</b></a>
-<a class="g c" href="bedtime.html"><span>🌙</span><b>قصة قبل النوم</b></a>
-<a class="g b" href="stories.html"><span>📚</span><b>القصص</b></a>
-</div><script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(v){if(v.touches.length>1)v.preventDefault()},{passive:false});</script></body></html>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#3a2160;background:linear-gradient(180deg,#d9ecff 0%,#ffe3f1 60%,#fff2c9 100%);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) clamp(12px,2.5vw,28px) max(12px,env(safe-area-inset-bottom));gap:clamp(8px,1.6vh,16px);position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco span{position:absolute;opacity:.55;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(14px,-10px)}}
+header{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;flex:none}
+header h1{margin:0;font-size:clamp(26px,min(5.2vw,5.2vh),50px);letter-spacing:.01em}
+header .u{font-size:clamp(34px,min(6vw,6vh),60px);animation:bounce 1.6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-8px) rotate(-6deg)}}
+main{position:relative;z-index:1;flex:1;min-height:0;display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.5fr)}
+@media (orientation:landscape){main{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-rows:1fr}}
+.hero{position:relative;border-radius:36px;overflow:hidden;text-decoration:none;color:#fff;background:radial-gradient(circle at 70% 25%,#7c4dff 0%,#3b2a8c 55%,#241a63 100%);box-shadow:0 8px 0 #161047,0 18px 30px rgba(36,26,99,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vh,12px);padding:14px;text-align:center;transition:transform .12s}
+.hero:active{transform:translateY(6px);box-shadow:0 2px 0 #161047}
+.hero .moon{font-size:clamp(70px,min(22vw,24vh),190px);line-height:1;filter:drop-shadow(0 0 22px rgba(255,236,140,.7));animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(10deg) scale(1.05)}}
+.hero b{font-size:clamp(24px,min(5.4vw,5.4vh),46px)}
+.hero small{font-size:clamp(14px,min(2.6vw,2.6vh),22px);background:rgba(255,255,255,.18);border-radius:20px;padding:4px 16px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero i{position:absolute;font-style:normal;animation:tw 2.4s ease-in-out infinite alternate;opacity:.9}
+@keyframes tw{from{transform:scale(.7);opacity:.4}to{transform:scale(1.2);opacity:1}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(10px,2vw,22px);min-height:0}
+.t{position:relative;border-radius:34px;text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,1vh,10px);min-height:0;min-width:0;overflow:hidden;box-shadow:0 8px 0 var(--d),0 16px 24px rgba(0,0,0,.14);background:linear-gradient(160deg,var(--a),var(--b));transition:transform .12s;animation:float 3.4s ease-in-out infinite alternate}
+.t:nth-child(2){animation-delay:.5s}.t:nth-child(3){animation-delay:1s}.t:nth-child(4){animation-delay:1.5s}
+@keyframes float{to{transform:translateY(-5px)}}
+.t:active{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 var(--d)}
+.t::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);top:-22%;right:-18%}
+.t .ic{position:relative;font-size:clamp(54px,min(12vw,15vh),130px);line-height:1;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.18);white-space:nowrap}
+.t .ic.txt{font-size:clamp(48px,min(10vw,13vh),110px)}
+.t b{position:relative;font-size:clamp(26px,min(5.2vw,5vh),48px);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.g1{--a:#ffd54f;--b:#ff9800;--d:#c97400}.g2{--a:#ff9ccf;--b:#e84393;--d:#a5206a}.g3{--a:#7fd1ff;--b:#2979ff;--d:#1a4fb3}.g4{--a:#8fe39c;--b:#2e9e4f;--d:#1f6e36}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="deco"><span style="top:6%;right:8%;font-size:40px">☁️</span><span style="top:14%;left:6%;font-size:34px;animation-delay:2s">⭐</span><span style="bottom:8%;left:10%;font-size:44px;animation-delay:1s">☁️</span><span style="bottom:14%;right:6%;font-size:30px;animation-delay:3s">✨</span><span style="top:44%;left:48%;font-size:26px;animation-delay:4s">💫</span></div>
+<header><span class="u">🦄</span><h1>أهلاً جنى!</h1></header>
+<main>
+ <a class="hero" href="bedtime.html">
+  <i style="top:10%;right:12%;font-size:22px">⭐</i><i style="top:22%;left:14%;font-size:16px;animation-delay:.8s">✨</i><i style="bottom:16%;right:16%;font-size:18px;animation-delay:1.4s">⭐</i><i style="bottom:24%;left:12%;font-size:24px;animation-delay:.3s">✨</i>
+  <div class="moon">🌙</div><b>قصص جنى</b><small id="sub">قصة الليلة بانتظارك</small>
+ </a>
+ <div class="tiles">
+  <a class="t g1" href="games.html"><div class="ic">🎮</div><b>ألعاب</b></a>
+  <a class="t g2" href="arabic.html"><div class="ic txt">أ ب</div><b>عربي</b></a>
+  <a class="t g3" href="english.html"><div class="ic txt">A B</div><b>English</b></a>
+  <a class="t g4" href="math.html"><div class="ic txt">٢+٣</div><b>حساب</b></a>
+ </div>
+</main>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,v=>v.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',v=>{if(v.touches.length>1)v.preventDefault()},{passive:false});
+(function(){const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fetch('data/bedtime.json?'+Date.now()).then(r=>r.json()).then(L=>{L=L.filter(x=>x.date<=t).sort((a,b)=>a.date<b.date?-1:1);const x=L[L.length-1];if(x)document.getElementById('sub').textContent=(x.date===t?'قصة الليلة: ':'')+x.title}).catch(()=>{})})();
+</script>
+</body></html>

@@ -17,11 +17,11 @@ h1{margin:0;font-size:min(7vw,5.5vh,40px)}
 #more a{min-height:0;border-radius:20px;background:rgba(255,255,255,.92);color:#3a2160;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow:hidden}
 #more a span{font-size:min(8vw,7vh,52px);line-height:1}#more a b{font-size:min(2.8vw,2.3vh,16px);line-height:1.2}
 #lbl{font-size:min(4vw,3vh,18px);text-align:center;opacity:.85;flex:none}
-@media (orientation:landscape){#more{grid-template-columns:repeat(6,1fr)}main{display:contents}}
+#more a:first-child{grid-column:span 2}#more a:first-child span{font-size:min(10vw,9vh,64px)}#more a:first-child b{font-size:min(4vw,3.4vh,24px)}
+@media (orientation:landscape){#more{grid-template-columns:repeat(6,1fr)}}
 </style></head><body>
 <header><a class="back" href="index.html">🏠 رجوع</a><h1>🌙 قصة قبل النوم</h1></header>
 <a id="hero" href="#"><div class="e">🌙</div><b id="ht">...</b><small id="hd"></small><span class="go">▶ اقرأ القصة</span></a>
-<div id="lbl">قصص سابقة</div>
 <div id="more"></div>
 <script>
 ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,v=>v.preventDefault(),{passive:false}));
@@ -29,13 +29,14 @@ const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function lab(d){try{return new Date(d+'T12:00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
 fetch('data/bedtime.json?'+Date.now()).then(r=>r.json()).then(L=>{
  L=L.filter(x=>x.date<=today).sort((a,b)=>a.date<b.date?-1:1);
- if(!L.length){document.getElementById('ht').textContent='القصة الجديدة بتجي الساعة ٧ 🌙';return}
+ if(!L.length){document.getElementById('ht').textContent='القصة الجديدة بتجي الساعة ٧ 🌙';document.getElementById('more').innerHTML='<a href="stories.html" style="background:#ffd54f"><span>📚</span><b>كل قصص جنى</b></a>';return}
  const t=L[L.length-1];
  document.getElementById('hero').href='games/story.html?src=bedtime&i='+t.id;
  document.querySelector('#hero .e').textContent=t.e||'🌙';document.getElementById('ht').textContent=t.title;
  document.getElementById('hd').textContent=(t.date===today?'قصة اليوم • ':'آخر قصة • ')+lab(t.date)+(t.kind==='islamic'?' • 🕌':'');
  const old=L.slice(0,-1).reverse().slice(0,12);
- document.getElementById('more').innerHTML=old.map(x=>`<a href="games/story.html?src=bedtime&i=${x.id}"><span>${x.e||'📖'}</span><b>${x.title}</b></a>`).join('');
- if(!old.length)document.getElementById('lbl').style.display='none';
+ const all='<a href="stories.html" style="background:#ffd54f"><span>📚</span><b>كل قصص جنى</b></a>';
+ document.getElementById('more').innerHTML=all+old.map(x=>`<a href="games/story.html?src=bedtime&i=${x.id}"><span>${x.e||'📖'}</span><b>${x.title}</b></a>`).join('');
+
 }).catch(()=>{document.getElementById('ht').textContent='ما قدرنا نفتح القصص'});
 </script></body></html>
