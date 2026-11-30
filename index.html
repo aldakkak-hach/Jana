@@ -22,7 +22,7 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:grid;gap:clamp(10px
 .hero small{font-size:clamp(14px,min(2.6vw,2.6vh),22px);background:rgba(255,255,255,.18);border-radius:20px;padding:4px 16px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero i{position:absolute;font-style:normal;animation:tw 2.4s ease-in-out infinite alternate;opacity:.9}
 @keyframes tw{from{transform:scale(.7);opacity:.4}to{transform:scale(1.2);opacity:1}}
-.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.25fr;gap:clamp(10px,2vw,22px);min-height:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(10px,2vw,22px);min-height:0}
 .t{position:relative;border-radius:34px;text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,1vh,10px);min-height:0;min-width:0;overflow:hidden;box-shadow:0 8px 0 var(--d),0 16px 24px rgba(0,0,0,.14);background:linear-gradient(160deg,var(--a),var(--b));transition:transform .12s;animation:float 3.4s ease-in-out infinite alternate}
 .t:nth-child(2){animation-delay:.5s}.t:nth-child(3){animation-delay:1s}.t:nth-child(4){animation-delay:1.5s}
 @keyframes float{to{transform:translateY(-5px)}}
@@ -43,7 +43,8 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:grid;gap:clamp(10px
   <div class="moon">🌙</div><b>قصة الليلة 🌙</b><small id="sub">قصة الليلة بانتظارك</small>
  </a>
  <div class="tiles">
-  <a class="t g2 wide" href="stories.html"><div class="ic">📚</div><b>قصص جنى</b></a>
+  <a class="t g2" href="games/my_story.html"><div class="ic">🎭</div><b>قصص جنى</b></a>
+  <a class="t g3" href="old.html"><div class="ic">📚</div><b>قصص قديمة</b></a>
   <a class="t g1" href="games.html"><div class="ic">🎮</div><b>ألعاب</b></a>
   <a class="t g4" href="learn.html"><div class="ic">🎓</div><b>تعلّمي</b></a>
  </div>
