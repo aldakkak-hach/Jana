@@ -1,0 +1,47 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>تعلّمي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#3a2160;background:linear-gradient(180deg,#d9ecff 0%,#ffe3f1 60%,#fff2c9 100%);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) clamp(12px,2.5vw,28px) max(12px,env(safe-area-inset-bottom));gap:clamp(8px,1.6vh,16px);position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco span{position:absolute;opacity:.55;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(14px,-10px)}}
+header{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;flex:none}
+header h1{margin:0;font-size:clamp(26px,min(5.2vw,5.2vh),50px);letter-spacing:.01em}
+header .u{font-size:clamp(34px,min(6vw,6vh),60px);animation:bounce 1.6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-8px) rotate(-6deg)}}
+main{position:relative;z-index:1;flex:1;min-height:0;display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr}@media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr 1fr}}
+
+.hero{position:relative;border-radius:36px;overflow:hidden;text-decoration:none;color:#fff;background:radial-gradient(circle at 70% 25%,#7c4dff 0%,#3b2a8c 55%,#241a63 100%);box-shadow:0 8px 0 #161047,0 18px 30px rgba(36,26,99,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vh,12px);padding:14px;text-align:center;transition:transform .12s}
+.hero:active{transform:translateY(6px);box-shadow:0 2px 0 #161047}
+.hero .moon{font-size:clamp(70px,min(22vw,24vh),190px);line-height:1;filter:drop-shadow(0 0 22px rgba(255,236,140,.7));animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(10deg) scale(1.05)}}
+.hero b{font-size:clamp(24px,min(5.4vw,5.4vh),46px)}
+.hero small{font-size:clamp(14px,min(2.6vw,2.6vh),22px);background:rgba(255,255,255,.18);border-radius:20px;padding:4px 16px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero i{position:absolute;font-style:normal;animation:tw 2.4s ease-in-out infinite alternate;opacity:.9}
+@keyframes tw{from{transform:scale(.7);opacity:.4}to{transform:scale(1.2);opacity:1}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.25fr;gap:clamp(10px,2vw,22px);min-height:0}
+.t{position:relative;border-radius:34px;text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,1vh,10px);min-height:0;min-width:0;overflow:hidden;box-shadow:0 8px 0 var(--d),0 16px 24px rgba(0,0,0,.14);background:linear-gradient(160deg,var(--a),var(--b));transition:transform .12s;animation:float 3.4s ease-in-out infinite alternate}
+.t:nth-child(2){animation-delay:.5s}.t:nth-child(3){animation-delay:1s}.t:nth-child(4){animation-delay:1.5s}
+@keyframes float{to{transform:translateY(-5px)}}
+.t:active{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 var(--d)}
+.t::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);top:-22%;right:-18%}
+.t .ic{position:relative;font-size:clamp(54px,min(12vw,15vh),130px);line-height:1;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.18);white-space:nowrap}
+.t .ic.txt{font-size:clamp(48px,min(10vw,13vh),110px)}
+.t b{position:relative;font-size:clamp(26px,min(5.2vw,5vh),48px);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.t.wide{grid-column:1/-1;flex-direction:row;gap:clamp(12px,3vw,30px)}.t.wide .ic{font-size:clamp(50px,min(9vw,11vh),100px)}
+.g1{--a:#ffd54f;--b:#ff9800;--d:#c97400}.g2{--a:#ff9ccf;--b:#e84393;--d:#a5206a}.g3{--a:#7fd1ff;--b:#2979ff;--d:#1a4fb3}.g4{--a:#8fe39c;--b:#2e9e4f;--d:#1f6e36}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);height:50px;padding:0 20px;border-radius:25px;background:#7c4dff;color:#fff;font:800 20px system-ui;text-decoration:none;display:flex;align-items:center;box-shadow:0 4px 0 #4b2bb5;z-index:2}.back:active{transform:translateY(calc(-50% + 3px));box-shadow:none}header{min-height:58px}.t .ic.txt{font-size:clamp(60px,min(15vw,22vh),150px)}.t b{font-size:clamp(28px,min(5.5vw,5.5vh),52px)}@media (orientation:portrait){.t{flex-direction:row;gap:5vw}.t .ic.txt{font-size:clamp(50px,min(18vw,12vh),120px)}}
+</style></head><body>
+<div class="deco"><span style="top:8%;right:10%;font-size:40px">☁️</span><span style="bottom:10%;left:8%;font-size:36px;animation-delay:2s">⭐</span><span style="top:50%;left:48%;font-size:28px;animation-delay:3s">✨</span></div>
+<header><a class="back" href="index.html">🏠 رجوع</a><h1>🎓 تعلّمي</h1></header>
+<main>
+ <a class="t g2" href="arabic.html"><div class="ic txt">أ ب</div><b>عربي</b></a>
+ <a class="t g3" href="english.html"><div class="ic txt">A B</div><b>English</b></a>
+ <a class="t g4" href="math.html"><div class="ic txt">٢+٣</div><b>حساب</b></a>
+</main>
+<script>['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,v=>v.preventDefault(),{passive:false}));</script>
+</body></html>
