@@ -1,0 +1,41 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>قصة قبل النوم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#2b2a6b,#5a3a9a);color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));gap:10px}
+header{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px}
+h1{margin:0;font-size:min(7vw,5.5vh,40px)}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);height:48px;padding:0 18px;border-radius:24px;background:#7c4dff;color:#fff;font:800 19px system-ui;text-decoration:none;display:flex;align-items:center;box-shadow:0 4px 0 #4b2bb5}
+#hero{flex:1.3;min-height:0;border-radius:30px;background:linear-gradient(135deg,#ffd54f,#ff9fb8);color:#3a2160;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.3);padding:10px;text-align:center}
+#hero .e{font-size:min(26vw,24vh,170px);line-height:1}
+#hero b{font-size:min(7vw,6vh,44px)}
+#hero small{font-size:min(4vw,3vh,20px);opacity:.8}
+#hero .go{background:#7c4dff;color:#fff;border-radius:30px;padding:8px 34px;font-weight:800;font-size:min(6vw,4.5vh,30px);box-shadow:0 4px 0 #4b2bb5}
+#more{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px}
+#more a{min-height:0;border-radius:20px;background:rgba(255,255,255,.92);color:#3a2160;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow:hidden}
+#more a span{font-size:min(8vw,7vh,52px);line-height:1}#more a b{font-size:min(2.8vw,2.3vh,16px);line-height:1.2}
+#lbl{font-size:min(4vw,3vh,18px);text-align:center;opacity:.85;flex:none}
+@media (orientation:landscape){#more{grid-template-columns:repeat(6,1fr)}main{display:contents}}
+</style></head><body>
+<header><a class="back" href="index.html">🏠 رجوع</a><h1>🌙 قصة قبل النوم</h1></header>
+<a id="hero" href="#"><div class="e">🌙</div><b id="ht">...</b><small id="hd"></small><span class="go">▶ اقرأ القصة</span></a>
+<div id="lbl">قصص سابقة</div>
+<div id="more"></div>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,v=>v.preventDefault(),{passive:false}));
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+function lab(d){try{return new Date(d+'T12:00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
+fetch('data/bedtime.json?'+Date.now()).then(r=>r.json()).then(L=>{
+ L=L.filter(x=>x.date<=today).sort((a,b)=>a.date<b.date?-1:1);
+ if(!L.length){document.getElementById('ht').textContent='القصة الجديدة بتجي الساعة ٧ 🌙';return}
+ const t=L[L.length-1];
+ document.getElementById('hero').href='games/story.html?src=bedtime&i='+t.id;
+ document.querySelector('#hero .e').textContent=t.e||'🌙';document.getElementById('ht').textContent=t.title;
+ document.getElementById('hd').textContent=(t.date===today?'قصة اليوم • ':'آخر قصة • ')+lab(t.date)+(t.kind==='islamic'?' • 🕌':'');
+ const old=L.slice(0,-1).reverse().slice(0,12);
+ document.getElementById('more').innerHTML=old.map(x=>`<a href="games/story.html?src=bedtime&i=${x.id}"><span>${x.e||'📖'}</span><b>${x.title}</b></a>`).join('');
+ if(!old.length)document.getElementById('lbl').style.display='none';
+}).catch(()=>{document.getElementById('ht').textContent='ما قدرنا نفتح القصص'});
+</script></body></html>
