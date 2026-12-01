@@ -1,0 +1,121 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ABC - الحروف الإنجليزية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#e3f0ff,#ffe3f1);color:#3a2160;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+header{height:56px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+h1{margin:0;font-size:min(6.5vw,5vh,38px)}
+#stars{position:absolute;right:0;top:50%;transform:translateY(-50%);background:#fff;border-radius:22px;padding:6px 14px;font-weight:800;font-size:20px;box-shadow:0 3px 0 rgba(90,50,140,.25)}
+#strip{flex:none;direction:ltr;display:grid;grid-template-columns:repeat(13,1fr);gap:5px;margin:6px 0}
+#strip button{border:0;border-radius:10px;background:#fff;color:#5b3a9a;font:800 min(3.6vw,3.6vh,24px)/1 system-ui;padding:min(1.6vh,10px) 0;box-shadow:0 3px 0 rgba(90,50,140,.25)}
+#strip button.on{background:#7c4dff;color:#fff}
+#strip button.done::after{content:"";}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+.card{flex:1;min-height:0;background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(90,50,140,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:10px;position:relative;overflow:hidden;direction:ltr}
+.big{font:900 min(30vw,19vh,200px)/1 system-ui;color:#ff5d9e;text-shadow:0 5px 0 #ffd0e4}
+.big small{color:#4aa8ff;text-shadow:0 5px 0 #cfe8ff}
+.emo{font-size:min(28vw,16vh,160px);line-height:1}
+.word{font:900 min(11vw,6.5vh,64px)/1.1 system-ui;color:#3a2160}
+.word b{color:#ff5d9e}
+.ar{font:700 min(5vw,3.6vh,26px) system-ui;color:#7a5aa8;direction:rtl;text-align:center}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:min(15vw,11vh,84px);height:min(15vw,11vh,84px);border-radius:50%;border:0;background:#7c4dff;color:#fff;font-size:min(8vw,6vh,40px);box-shadow:0 5px 0 #4b2bb5}
+.nav:active{transform:translateY(calc(-50% + 4px))}
+#prev{left:8px}#next{right:8px}
+.opts{display:flex;gap:min(3vw,2vh,18px);flex-wrap:wrap;justify-content:center;width:100%}
+.opt{border:0;border-radius:24px;background:#fff3c4;box-shadow:0 5px 0 rgba(120,90,0,.3);min-width:min(26vw,20vh,170px);padding:min(2vh,14px) 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 min(7vw,5vh,34px) system-ui;color:#3a2160}
+.opt .emo{font-size:min(20vw,12vh,110px)}
+.opt.L{font:900 min(16vw,10vh,100px) system-ui;min-width:min(28vw,18vh,180px);color:#4aa8ff;background:#e3f0ff}
+.opt:active{transform:translateY(4px)}
+.opt.ok{background:#b8f0b0;animation:pop .4s}.opt.no{background:#ffc9c9;animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.12)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#cv{width:100%;flex:1;min-height:0;touch-action:none;border-radius:20px;background:#fffdf3}
+.row{display:flex;gap:10px;justify-content:center}
+.btn{border:0;border-radius:26px;padding:10px 22px;font:800 min(5vw,3.8vh,24px) system-ui;color:#fff;background:#2fbf71;box-shadow:0 4px 0 #1f8f55}
+.btn.g{background:#ff9f43;box-shadow:0 4px 0 #c46f1a}
+.btn:active{transform:translateY(3px)}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+#tabs button{border:0;border-radius:20px;background:#fff;color:#4a2c6b;padding:min(1.2vh,8px) 4px;font:800 min(3.6vw,2.6vh,18px)/1.2 system-ui;box-shadow:0 4px 0 rgba(90,50,140,.25);display:flex;flex-direction:column;align-items:center}
+#tabs button span{font-size:min(8vw,5vh,38px);line-height:1.1}
+#tabs button.on{background:#7c4dff;color:#fff}
+#cheer{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:min(40vw,40vh,300px);pointer-events:none;z-index:99998;animation:pop .6s}
+</style><!--jana-common-->
+<style id="jana-common">
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;overscroll-behavior:none}
+button,a,.card,.cell,[role=button]{touch-action:manipulation}
+#janaBack{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:99999;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:26px;background:#7c4dff;color:#fff;font:800 20px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5,0 6px 14px rgba(0,0,0,.25);-webkit-user-select:none;user-select:none}
+#janaBack:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2bb5}
+</style>
+<script>
+(function(){
+ ['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+ document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
+ var last=0;document.addEventListener('touchend',function(ev){var n=Date.now();if(n-last<350&&!/INPUT|TEXTAREA/.test((ev.target||{}).tagName||''))ev.preventDefault();last=n},{passive:false});
+ document.addEventListener('contextmenu',function(e){e.preventDefault()});
+ function add(){if(document.getElementById('janaBack'))return;var a=document.createElement('a');a.id='janaBack';a.href='../english.html';a.innerHTML='🏠 رجوع';document.body.appendChild(a)}
+ if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+})();
+</script>
+</head><body>
+<header><h1>🔤 ABC</h1><div id="stars">⭐ 0</div></header>
+<div id="strip"></div>
+<div id="main"></div>
+<div id="tabs">
+<button data-m="learn"><span>📖</span>تعرّفي</button>
+<button data-m="pic"><span>🎯</span>اختاري الصورة</button>
+<button data-m="find"><span>🔍</span>لاقي الحرف</button>
+<button data-m="trace"><span>✍️</span>ارسمي الحرف</button>
+</div>
+<div id="cheer"></div>
+<script>
+var W=[["A","🍎","Apple","إيه"],["B","⚽","Ball","بي"],["C","🐱","Cat","سي"],["D","🐶","Dog","دي"],["E","🐘","Elephant","إي"],["F","🐟","Fish","إف"],["G","🍇","Grapes","جي"],["H","🎩","Hat","إيتش"],["I","🍦","Ice cream","آي"],["J","🧃","Juice","جيه"],["K","🪁","Kite","كيه"],["L","🦁","Lion","إل"],["M","🌙","Moon","إم"],["N","👃","Nose","إن"],["O","🍊","Orange","أو"],["P","🍕","Pizza","بي"],["Q","👸","Queen","كيو"],["R","🐰","Rabbit","آر"],["S","☀️","Sun","إس"],["T","🌳","Tree","تي"],["U","☂️","Umbrella","يو"],["V","🎻","Violin","في"],["W","🍉","Watermelon","دابليو"],["X","🦊","Fox","إكس"],["Y","🪀","Yo-yo","واي"],["Z","🦓","Zebra","زد"]];
+var SND={A:"أَ",B:"بْ",C:"كْ",D:"دْ",E:"إِ",F:"فْ",G:"غْ / جْ",H:"هْ",I:"إِي",J:"جْ",K:"كْ",L:"لْ",M:"مْ",N:"نْ",O:"أُو",P:"بْ خفيفة",Q:"كْوْ",R:"رْ",S:"سْ",T:"تْ",U:"أَ",V:"فْ بصوت",W:"وْ",X:"كْسْ (آخر الكلمة)",Y:"يْ",Z:"زْ"};
+var cur=0,mode='learn',stars=0,done={};
+try{stars=+localStorage.getItem('abcStars')||0;done=JSON.parse(localStorage.getItem('abcDone')||'{}')}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function save(){try{localStorage.setItem('abcStars',stars);localStorage.setItem('abcDone',JSON.stringify(done))}catch(e){}}
+var ac;function tone(f,d,t){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function good(){tone(660,.15);setTimeout(function(){tone(880,.25)},120);stars++;done[W[cur][0]]=1;save();upd();var c=$('cheer');c.textContent=['⭐','🌟','🎉','👏'][Math.floor(Math.random()*4)];c.style.display='flex';c.style.animation='none';c.offsetHeight;c.style.animation='pop .6s';setTimeout(function(){c.style.display='none'},700)}
+function bad(){tone(200,.25,'square')}
+function upd(){$('stars').textContent='⭐ '+stars;var b=$('strip').children;for(var i=0;i<26;i++){b[i].className=(i==cur?'on':'')}}
+function strip(){var s=$('strip');for(var i=0;i<26;i++){var b=document.createElement('button');b.textContent=W[i][0];b.dataset.i=i;b.onclick=function(){cur=+this.dataset.i;render()};s.appendChild(b)}}
+function pick(a,n){var r=[],p=a.slice();while(r.length<n&&p.length){r.push(p.splice(Math.floor(Math.random()*p.length),1)[0])}return r}
+function shuffle(a){return a.sort(function(){return Math.random()-.5})}
+function go(d){cur=(cur+d+26)%26;render()}
+function render(){upd();var m=$('main');m.innerHTML='';
+ document.querySelectorAll('#tabs button').forEach(function(b){b.className=b.dataset.m==mode?'on':''});
+ var w=W[cur];
+ if(mode=='learn'){
+  m.innerHTML='<div class="card"><button class="nav" id="prev">◀</button><button class="nav" id="next">▶</button><div class="big">'+w[0]+'<small>'+w[0].toLowerCase()+'</small></div><div class="emo">'+w[1]+'</div><div class="word"><b>'+w[2][0]+'</b>'+w[2].slice(1)+'</div><div class="ar">اسم الحرف: «'+w[3]+'» • صوته: «'+SND[w[0]]+'»</div></div>';
+  $('prev').onclick=function(){go(-1)};$('next').onclick=function(){go(1)};
+ }else if(mode=='pic'){
+  var o=shuffle([w].concat(pick(W.filter(function(x){return x[0]!=w[0]}),2)));
+  var h='<div class="card"><div class="big">'+w[0]+'<small>'+w[0].toLowerCase()+'</small></div><div class="ar">أي صورة بتبدأ بهالحرف؟</div><div class="opts">';
+  o.forEach(function(x){h+='<button class="opt" data-l="'+x[0]+'"><span class="emo">'+x[1]+'</span></button>'});
+  m.innerHTML=h+'</div></div>';
+  m.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(b.dataset.l==w[0]){b.classList.add('ok');good();setTimeout(function(){go(1)},900)}else{b.classList.add('no');bad()}}});
+ }else if(mode=='find'){
+  var o2=shuffle([w].concat(pick(W.filter(function(x){return x[0]!=w[0]}),3)));
+  var h2='<div class="card"><div class="emo">'+w[1]+'</div><div class="word">'+w[2]+'</div><div class="ar">لاقي الحرف الأول</div><div class="opts">';
+  o2.forEach(function(x){h2+='<button class="opt L" data-l="'+x[0]+'">'+x[0]+'</button>'});
+  m.innerHTML=h2+'</div></div>';
+  m.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(b.dataset.l==w[0]){b.classList.add('ok');good();setTimeout(function(){go(1)},900)}else{b.classList.add('no');bad()}}});
+ }else{trace(m,w)}
+}
+function trace(m,w){
+ m.innerHTML='<div class="card" style="padding:8px;gap:8px"><div class="ar">اتبعي الحرف بإصبعك • '+w[0]+' '+w[0].toLowerCase()+'</div><canvas id="cv"></canvas><div class="row"><button class="btn g" id="clr">🧹 امسحي</button><button class="btn" id="ok">✅ خلصت</button></div></div>';
+ var cv=$('cv'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
+ function bg(){x.clearRect(0,0,r.width,r.height);var fs=Math.min(r.height*.95,r.width*.6);x.font='900 '+fs+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#e8e0f5';x.fillText(w[0],r.width/2,r.height/2+fs*.04);x.setLineDash([10,10]);x.lineWidth=3;x.strokeStyle='#b9a7e0';x.strokeText(w[0],r.width/2,r.height/2+fs*.04);x.setLineDash([])}
+ bg();var d=false,px,py;
+ function pt(e){var b=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return[t.clientX-b.left,t.clientY-b.top]}
+ function st(e){e.preventDefault();d=true;var p=pt(e);px=p[0];py=p[1];x.fillStyle='#ff5d9e';x.beginPath();x.arc(px,py,r.width*.025,0,7);x.fill()}
+ function mv(e){if(!d)return;e.preventDefault();var p=pt(e);x.strokeStyle='#ff5d9e';x.lineWidth=Math.max(14,r.width*.05);x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(px,py);x.lineTo(p[0],p[1]);x.stroke();px=p[0];py=p[1]}
+ function en(){d=false}
+ cv.addEventListener('touchstart',st,{passive:false});cv.addEventListener('touchmove',mv,{passive:false});cv.addEventListener('touchend',en);
+ cv.addEventListener('mousedown',st);cv.addEventListener('mousemove',mv);window.addEventListener('mouseup',en);
+ $('clr').onclick=bg;$('ok').onclick=function(){good();setTimeout(function(){go(1)},800)};
+}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render()}});
+strip();render();
+</script></body></html>
