@@ -12,12 +12,25 @@ a.g{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:cent
 a.g:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(90,50,140,.3)}
 a.g span{line-height:1}
 a.a{background:#fff3c4}a.b{background:#d5f5e3}a.c{background:#ffd9ec}a.d{background:#d9ecff}
-.grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}a.w{grid-column:1/-1;background:#ffe9a8}a.w span{font-size:min(16vw,15vh,110px)}a.g span{font-size:min(22vw,22vh,150px)}a.g b{font-size:min(6vw,5vh,34px);line-height:1.2}</style></head><body>
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.1fr repeat(3,minmax(0,1fr)) 1.1fr;gap:10px}
+a.w{grid-column:1/-1;background:#ffe9a8}a.s{grid-column:span 2}
+a.g span{font-size:min(10vw,7.5vh,80px);white-space:nowrap}a.g b{direction:rtl;font-size:min(4.2vw,2.8vh,24px);line-height:1.2}
+@media (orientation:landscape){.grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}a.s{grid-column:span 3}a.g span{font-size:min(7vw,10vh,90px)}a.g b{font-size:min(2.6vw,3.6vh,26px)}}</style></head><body>
 <header><a class="back" href="learn.html">🏠 رجوع</a><h1>🔠 تعلّمي الإنجليزي</h1></header>
-<div class="grid">
+<div class="grid" dir="ltr">
 <a class="g w" href="games/abc.html"><span>A B C 🔤</span><b>الأبجدية الإنجليزية كاملة A–Z</b></a>
-<a class="g a" href="games/letter_g.html"><span>G g</span><b>حرف G</b></a>
-<a class="g a" href="games/g_song.html"><span>🎵</span><b>أغنية حرف G</b></a>
-<a class="g b" href="games/letter_h.html"><span>H h</span><b>حرف H</b></a>
-<a class="g b" href="games/h_academy.html"><span>🏫</span><b>مدرسة حرف H</b></a>
+<a class="g c" href="games/letter.html?l=A"><span dir="ltr">A a</span><b>حرف A</b></a>
+<a class="g d" href="games/letter.html?l=B"><span dir="ltr">B b</span><b>حرف B</b></a>
+<a class="g a" href="games/letter.html?l=C"><span dir="ltr">C c</span><b>حرف C</b></a>
+<a class="g b" href="games/letter.html?l=D"><span dir="ltr">D d</span><b>حرف D</b></a>
+<a class="g c" href="games/letter.html?l=E"><span dir="ltr">E e</span><b>حرف E</b></a>
+<a class="g d" href="games/letter.html?l=F"><span dir="ltr">F f</span><b>حرف F</b></a>
+<a class="g a" href="games/letter_g.html"><span dir="ltr">G g</span><b>حرف G</b></a>
+<a class="g b" href="games/letter_h.html"><span dir="ltr">H h</span><b>حرف H</b></a>
+<a class="g c" href="games/letter.html?l=I"><span dir="ltr">I i</span><b>حرف I</b></a>
+<a class="g d" href="games/letter.html?l=J"><span dir="ltr">J j</span><b>حرف J</b></a>
+<a class="g a" href="games/letter.html?l=K"><span dir="ltr">K k</span><b>حرف K</b></a>
+<a class="g b" href="games/letter.html?l=L"><span dir="ltr">L l</span><b>حرف L</b></a>
+<a class="g s a" href="games/g_song.html"><span>🎵</span><b>أغنية حرف G</b></a>
+<a class="g s b" href="games/h_academy.html"><span>🏫</span><b>مدرسة حرف H</b></a>
 </div><script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(v){if(v.touches.length>1)v.preventDefault()},{passive:false});</script></body></html>
