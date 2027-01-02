@@ -20,7 +20,7 @@ function person(o){var s=o.skin||'#f2c49b',h=o.hair||'#4a2f25',t=o.shirt,k=o.kid
  q+=g(c(-13,-168,4.8,'#33223f')+c(13,-168,4.8,'#33223f')+c(-11.5,-170,1.6,'#fff')+c(14.5,-170,1.6,'#fff'),'class="ey" style="animation-delay:-'+(o.n||'').length*.7+'s"')+c(-22,-156,6,'#ef8f86','opacity=".5"')+c(22,-156,6,'#ef8f86','opacity=".5"');
  if(o.glass)q+='<g fill="none" stroke="#6b4a8a" stroke-width="3">'+c(-13,-168,10,'none')+c(13,-168,10,'none')+'<path d="M-3-168h6"/></g>';
  if(!(o.st==='grey'))q+='';q+=ln('M-9-153Q0-143 9-153','#9c3e4b',3.6,'class="mc"')+el_(0,-149,8,9,'#9c3e4b','class="mo"');
- if(o.crown)q+=p('M-27-203L-32-238L-14-222L0-246L14-222L32-238L27-203Q0-212-27-203Z','#ffce54')+c(0,-216,4.5,'#e2504a')+c(-17,-213,3.5,P.blue)+c(17,-213,3.5,P.blue);if(o.band)q+=g(r(-15,-5,30,10,5,'#f6d3ae')+r(-5,-5,10,10,0,'#eebf92'),'transform="translate(-14 -188) rotate(-18)"');
+ if(o.crown)q+=p('M-27-203L-32-238L-14-222L0-246L14-222L32-238L27-203Q0-212-27-203Z','#ffce54')+c(0,-216,4.5,'#e2504a')+c(-17,-213,3.5,P.blue)+c(17,-213,3.5,P.blue);if(o.bag)q+=p('M24-66H66L62-14H28Z','#f6b6c8')+ln('M34-66Q45-88 56-66','#c9607f',4)+'<text x="45" y="-32" font-size="22" text-anchor="middle">🦄</text>';if(o.bask)q+=p('M20-58H70L62-24H28Z','#5a9f74')+ln('M26-58Q45-92 64-58','#3f7f62',5)+ln('M32-52L36-30M45-52V-30M58-52L54-30','#ffffff88',3);if(o.band)q+=g(r(-15,-5,30,10,5,'#f6d3ae')+r(-5,-5,10,10,0,'#eebf92'),'transform="translate(-14 -188) rotate(-18)"');
  return g(q,'transform="scale('+(k||1)+')"')}
 /* طعام وأغراض: نقطة الأصل تحت بالنص */
 var FOOD={
