@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>حارة جنى</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Baloo;src:url(font-arabic.woff2) format("woff2");font-weight:400 800;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#a9dcf6;touch-action:none}
+svg#w{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;direction:ltr}
+svg text{font-family:Baloo,system-ui,sans-serif;font-weight:800}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));z-index:5;height:54px;min-width:54px;padding:0 18px;border:0;border-radius:27px;background:#7c4dff;color:#fff;font:800 20px/54px Baloo,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 0 #4b2bb5;cursor:pointer}
+.hud:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2bb5}
+#back{left:max(10px,env(safe-area-inset-left))}#out{right:max(10px,env(safe-area-inset-right));background:#e07a4f;box-shadow:0 4px 0 #a14f2c}#out[hidden]{display:none}
+#say{position:fixed;z-index:4;max-width:min(300px,70vw);background:#fff;color:#3a2160;border-radius:20px;padding:8px 16px;font:800 20px/1.45 Baloo,system-ui,sans-serif;text-align:center;box-shadow:0 5px 14px rgba(40,25,80,.25);pointer-events:none;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s}
+#say.on{opacity:1}
+.nt{opacity:0;transition:opacity .9s}.night .nt{opacity:1}.dy{transition:opacity .9s}.night .dy{opacity:0}
+[data-i],[data-t]{cursor:pointer}
+.pop{animation:pop .3s ease-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes pop{40%{transform:scale(1.12,.9)}70%{transform:scale(.95,1.07)}}
+.shake{animation:shake .5s;transform-box:fill-box;transform-origin:50% 100%}@keyframes shake{20%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
+.dance{animation:dance .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes dance{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-9px)}}
+.steam{animation:steam 2.2s ease-out infinite}@keyframes steam{from{opacity:.8;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+.spin{animation:spin 1.6s ease-in-out;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(720deg)}}
+.tw{animation:tw 2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.3}}
+.mo{display:none}.eat .mo{display:inline}.eat .mc{display:none}
+.rainy .rain{display:block}.rain{display:none}.rain path{animation:rain .7s linear infinite}@keyframes rain{to{transform:translateY(70px)}}
+@media(prefers-reduced-motion:reduce){.steam,.tw,.dance{animation:none}}
+</style></head><body>
+<svg id="w" xmlns="http://www.w3.org/2000/svg"><g id="sky"></g><g id="cam"><g id="bg"></g><g id="it"></g><g id="fg"></g></g><g id="wx"></g></svg>
+<a class="hud" id="back" href="../games.html">🏠 رجوع</a><button class="hud" id="out" hidden>الحارة</button><div id="say" role="status"></div>
+<script src="town-art.js?v=1"></script><script src="town.js?v=1"></script>
+</body></html>
